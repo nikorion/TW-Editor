@@ -7,7 +7,7 @@ type: text/vnd.tiddlywiki
 
 <<dev-lingo Demo/Intro>>
 
-<$list filter="[tag[Demo]sort[]]">
+<$list filter="[tag[Demo]!is[draft]sort[]]">
 <$button class="tc-btn-big-green"><$action-sendmessage $message="tm-edit-tiddler" $param=<<currentTiddler>>/><$text text=<<currentTiddler>>/></$button>
 </$list>
 

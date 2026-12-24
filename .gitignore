@@ -3,6 +3,9 @@ dist/
 wiki/tiddlers/$__StoryList*
 wiki/tiddlers/$__HistoryList*
 wiki/tiddlers/$__Import.tid
+
+# Drafts left open while trying the editor
+wiki/tiddlers/Draft of *
 .DS_Store
 Thumbs.db
 
