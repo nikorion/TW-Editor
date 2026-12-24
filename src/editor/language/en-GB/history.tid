@@ -9,4 +9,3 @@ First version, built from [[TW-CodeMirror6|https://github.com/nikorion/TW-CodeMi
 * The settings are sorted into four groups.
 * The toolbar works with several cursors without replacing any module of the core.
 * The colours come from the palette of the wiki, whichever it is.
-* The `ai` command, which called an online service, is gone.

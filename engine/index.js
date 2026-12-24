@@ -1,4 +1,4 @@
-import { Compartment, EditorState, EditorSelection } from "@codemirror/state";
+import { EditorState, EditorSelection } from "@codemirror/state";
 import { openSearchPanel, closeSearchPanel } from "@codemirror/search";
 import { Vim, getCM } from "@replit/codemirror-vim";
 
@@ -53,14 +53,6 @@ class EditorEngine {
     handleLanguageMode(options.type, this.cme, this.widget, this);
     // Add the set of extensions
     setExtensions(this.cme, this.widget, this.editor);
-
-    // Create the editor, with a Compartment for its editable state
-    this.editableCompartment = new Compartment();
-    this.blockInteractionCompartment = new Compartment();
-    this.cme.push(
-      this.editableCompartment.of(EditorView.editable.of(true)), // editable at first
-    );
-    this.cme.push(this.blockInteractionCompartment.of(EditorView.domEventHandlers({})));
 
     // Minimap
     setMinMapExt(this.cme);
