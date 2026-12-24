@@ -19,7 +19,16 @@ The `readme` tab of the plugin explains how to use it; its settings are in the c
 
 ## Installation
 
-The plugin is not published yet. Build it (see [Development](#development)), then drag `dist/TW-Editor-Plugin.json` onto your wiki and reload the page. It requires TiddlyWiki 5.4.0 or later.
+**Live demo**: [nikorion.github.io/TW-Editor](https://nikorion.github.io/TW-Editor/), to try the plugin before installing it.
+
+**From the nikorion plugin library** (TiddlyWiki then offers each new version as an update):
+
+1. On [nikorion.github.io/TW-Plugin-Library](https://nikorion.github.io/TW-Plugin-Library/), drag the **nikorion plugin library** button onto your wiki (once per wiki).
+2. Open *Control Panel → Plugins → Get more plugins → Open plugin library*, choose the nikorion tab and install **Editor**.
+
+**By hand**: download [`TW-Editor-Plugin.json`](https://nikorion.github.io/TW-Editor/TW-Editor-Plugin.json) and drag it onto your wiki, then reload the page.
+
+It requires TiddlyWiki 5.4.0 or later.
 
 > [!WARNING]
 > Do not keep two CodeMirror editors in the same wiki: they would compete for the same tiddlers. Remove the other one first, for example that of oeyoews or that of BurningTreeC.
