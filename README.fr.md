@@ -9,13 +9,13 @@ Un plugin TiddlyWiki qui remplace l’éditeur de texte par CodeMirror 6 : Wiki
 
 ## Présentation
 
-- **Prose ou code** : un tiddler en WikiText a presque l’aspect qu’il aura une fois enregistré, avec des titres plus grands et la police du texte. Seuls les macros, les widgets et les filtres gardent la police du code.
+- **Prose ou code** : un tiddler en WikiText a presque l’aspect qu’il aura une fois enregistré, avec des en-têtes plus grands et la police du texte. Seuls les macros, les widgets et les filtres gardent la police du code.
 - **WikiText lu comme TiddlyWiki le lit** : les couleurs viennent d’une analyse de la syntaxe, blocs de code et filtres imbriqués compris.
-- **Complétion** : liens, images, macros, widgets avec leurs attributs et leurs valeurs, opérateurs de filtre, tags, champs, extraits de texte.
+- **Complétion** : liens, images, macros, widgets avec leurs attributs et leurs valeurs, opérateurs de filtre, tags, champs, fragments de texte.
 - **Aide à l’écriture** : balises fermantes, éléments de liste, repli des sections, avertissement sur une balise laissée ouverte ou sur un opérateur de filtre mal écrit.
 - **Tous les thèmes, toutes les palettes** : l’éditeur prend les couleurs de la palette du wiki. Un thème peut aussi colorer lui-même la syntaxe.
 
-L’onglet `readme` du plugin explique comment s’en servir. Ses réglages se trouvent dans le panneau de contrôle.
+L’onglet `readme` du plugin explique comment s’en servir. Ses réglages se trouvent dans le panneau de contrôle, onglet Paramétrage.
 
 ## Installation
 

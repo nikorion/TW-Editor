@@ -24,8 +24,8 @@ rightToLeft/Caption: Écriture de droite à gauche
 rightToLeft/Hint: Écrit le texte de droite à gauche.
 lineNumbers/Caption: Numéros de ligne
 lineNumbers/Hint: Affiche les numéros de ligne.
-foldGutter/Caption: Flèches de pliage
-foldGutter/Hint: Affiche, à côté des numéros de ligne, les flèches qui plient le texte. Les numéros de ligne doivent être affichés.
+foldGutter/Caption: Flèches de repli
+foldGutter/Hint: Affiche, à côté des numéros de ligne, les flèches qui replient le texte. Les numéros de ligne doivent être affichés.
 wordCount/Caption: Nombre de mots
 wordCount/Hint: Affiche le nombre de mots et de caractères sous l’éditeur.
 minimap/Caption: Carte du texte
@@ -39,7 +39,7 @@ highlightTrailingWhitespace/Hint: Met en évidence les espaces oubliés en fin d
 highlightNewLine/Caption: Fins de ligne visibles
 highlightNewLine/Hint: Affiche le signe ↵ à la fin des lignes.
 editorMode/Caption: Mode par défaut du WikiText
-editorMode/Hint: Prose : police du texte et titres plus grands ; les macros, les widgets et les filtres gardent la police du code. Code : tout dans la police du code. Un bouton de la barre d’outils change le mode du tiddler modifié. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code.
+editorMode/Hint: Prose : police du texte et en-têtes plus grands ; les macros, les widgets et les filtres gardent la police du code. Code : tout dans la police du code. Un bouton de la barre d’outils change le mode du tiddler modifié. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code.
 wikitextMode/Caption: Couleurs du WikiText
 wikitextMode/Hint: Colore le WikiText dans l’éditeur. Le mode prose, la fermeture des balises et la vérification du WikiText en dépendent.
 autoCloseTags/Caption: Fermer les balises
@@ -48,10 +48,10 @@ listEditing/Caption: Saisie des listes
 listEditing/Hint: Dans une liste en WikiText, Entrée continue la liste, Tab et Maj+Tab changent le niveau, et Retour arrière remonte d’un niveau.
 wikitextLint/Caption: Vérification du WikiText
 wikitextLint/Hint: Signale une balise, un `<%if%>` ou une définition non fermés, un `$paramètre$` dans une `\procedure` et un opérateur de filtre mal écrit.
-foldByIndent/Caption: Pliage selon le retrait
-foldByIndent/Hint: Plie aussi les blocs de WikiText selon leur retrait.
-linkPreview/Caption: Aperçu des liens
-linkPreview/Hint: Affiche un aperçu au survol d’un lien.
+foldByIndent/Caption: Repli selon le retrait
+foldByIndent/Hint: Replie aussi les blocs de WikiText selon leur retrait.
+linkPreview/Caption: Prévisualisation des liens
+linkPreview/Hint: Affiche une prévisualisation au survol d’un lien.
 linkIcons/Caption: Icônes après les liens
 linkIcons/Hint: Ajoute une icône qui ouvre le lien : clic pour une adresse web, double-clic pour un tiddler, <kbd>Ctrl+clic</kbd> pour une image.
 tiddlerLinkIcon/Caption: Icône des liens vers un tiddler
@@ -72,8 +72,8 @@ autocompleteIcons/Caption: Icônes des propositions
 autocompleteIcons/Hint: Affiche une icône devant chaque proposition.
 inlineSuggestion/Caption: Proposition dans le texte (expérimental)
 inlineSuggestion/Hint: Affiche la suite proposée en gris, après le curseur.
-tiddlerPreview/Caption: Aperçu des tiddlers
-tiddlerPreview/Hint: Affiche un aperçu du tiddler sélectionné dans la liste des propositions.
+tiddlerPreview/Caption: Prévisualisation des tiddlers
+tiddlerPreview/Hint: Affiche une prévisualisation du tiddler sélectionné dans la liste des propositions.
 systemTiddlerCompletion/Caption: Complétion des tiddlers système
 systemTiddlerCompletion/Hint: Propose aussi les titres des tiddlers système.
 wordCompletion/Caption: Complétion des mots du texte
@@ -84,12 +84,12 @@ attributeValueCompletion/Caption: Complétion des valeurs
 attributeValueCompletion/Hint: Propose la valeur d’un attribut entre ses guillemets : titres de tiddlers, champs, variables, messages, classes CSS et valeurs trouvées dans le code du widget.
 filterOperatorCompletion/Caption: Complétion des filtres
 filterOperatorCompletion/Hint: Propose les opérateurs d’un filtre, et les fonctions dont le nom contient un point.
-snippetTrigger/Caption: Caractère des extraits
-snippetTrigger/Hint: Caractère qui ouvre la liste des extraits de texte. Il doit différer des autres déclencheurs.
-snippetPreview/Caption: Aperçu des extraits
-snippetPreview/Hint: Affiche un aperçu de l’extrait de texte sélectionné dans la liste.
-snippetSource/Caption: Origine des extraits
-snippetSource/Hint: Affiche le titre de l’extrait sous son aperçu.
+snippetTrigger/Caption: Caractère des fragments
+snippetTrigger/Hint: Caractère qui ouvre la liste des fragments de texte. Il doit différer des autres déclencheurs.
+snippetPreview/Caption: Prévisualisation des fragments
+snippetPreview/Hint: Affiche une prévisualisation du fragment de texte sélectionné dans la liste.
+snippetSource/Caption: Origine des fragments
+snippetSource/Hint: Affiche le titre du fragment sous sa prévisualisation.
 keymap/Caption: Raccourcis clavier
 keymap/Hint: Raccourcis habituels, ou ceux de Vim.
 vimJK/Caption: Vim : quitter l’insertion avec jk

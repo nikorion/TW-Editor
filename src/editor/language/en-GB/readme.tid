@@ -36,7 +36,7 @@ Any tiddler tagged `$:/tags/TextEditor/Snippet` is a snippet, and any tiddler ta
 * A heading folds its whole section.
 * A tag or a definition left open is underlined, and so is a misspelt filter operator.
 
-Each of these can be turned off in the settings: open the control panel, then the ''Editor'' tab.
+Each of these can be turned off in the settings: open the control panel, ''Settings'' tab, then ''Editor''.
 
 !! Keyboard shortcuts
 

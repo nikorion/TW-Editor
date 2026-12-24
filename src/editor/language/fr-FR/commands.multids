@@ -1,11 +1,11 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/Commands/
 
 Settings: Réglages de l’éditeur
-Fullscreen: Plein écran
-WikiFullscreen: Plein écran du wiki entier
+Fullscreen: Plein-écran
+WikiFullscreen: Plein-écran du wiki entier
 Vim: Raccourcis de Vim, activés ou non
 Copy: Copier le texte
-NewSnippet: Nouvel extrait
+NewSnippet: Nouveau fragment
 NewTemplate: Nouveau modèle
 Source: Code source du plugin
 Issue: Signaler un problème

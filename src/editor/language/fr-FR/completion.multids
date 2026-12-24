@@ -20,8 +20,8 @@ Types/Name: Types
 Types/Hint: Changer le type de ce tiddler
 Templates/Name: Modèles
 Templates/Hint: Remplacer ce tiddler par un modèle
-Snippets/Name: Extraits
-Snippets/Hint: Un morceau de texte prêt à l’emploi
+Snippets/Name: Fragments
+Snippets/Hint: Un fragment de texte prêt à l’emploi
 Commands/Name: Commandes
 Commands/Hint: Lancer une commande de l’éditeur
 Help/Name: Aide

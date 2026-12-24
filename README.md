@@ -15,7 +15,7 @@ A TiddlyWiki plugin that replaces the text editor with CodeMirror 6: coloured Wi
 - **Help while writing**: closing tags, list items, folding of sections, warnings on a tag left open or on a misspelt filter operator.
 - **Any theme, any palette**: the editor uses the colours of the palette of the wiki. A theme can also colour the syntax itself.
 
-The `readme` tab of the plugin explains how to use it; its settings are in the control panel.
+The `readme` tab of the plugin explains how to use it; its settings are in the control panel, Settings tab.
 
 ## Installation
 

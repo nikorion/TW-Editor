@@ -6,9 +6,9 @@ Redo/Caption: Rétablir
 Redo/Hint: Rétablir la modification annulée
 Search/Caption: Rechercher
 Search/Hint: Rechercher et remplacer dans le texte
-Fullscreen/Caption: Plein écran
+Fullscreen/Caption: Plein-écran
 Fullscreen/Hint: Afficher l’éditeur dans toute la fenêtre, ou le remettre à sa place
 Prose/Caption: Prose ou code
-Prose/Hint: Faire passer ce tiddler du mode prose (police du texte, titres plus grands) au mode code, et inversement
+Prose/Hint: Faire passer ce tiddler du mode prose (police du texte, en-têtes plus grands) au mode code, et inversement
 Switch/Caption: Éditeur simple ou CodeMirror
 Switch/Hint: Passer de cet éditeur à l’éditeur simple, et inversement, pour tous les tiddlers de ce type
