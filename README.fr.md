@@ -47,6 +47,8 @@ pnpm build          # dist/TW-Editor-Plugin.json et docs/ (wiki de démonstratio
 
 Lancé seul, `pnpm build` a besoin de `TIDDLYWIKI_PLUGIN_PATH` : donnez-lui un dossier où `nikorion/editor` mène à `src/editor`.
 
+Le wiki de dev prend le thème Folio dans les sources locales de [TW-Themes](https://github.com/nikorion/TW-Themes). La démo ne le contient pas : elle charge le thème publié à son ouverture (`demo/online-theme.tid`), et s’ouvre avec Vanilla si elle n’y parvient pas.
+
 ### Où se trouve quoi
 
 | Dossier | Contenu |
