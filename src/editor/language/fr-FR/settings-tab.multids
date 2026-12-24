@@ -1,0 +1,23 @@
+title: $:/plugins/nikorion/editor/language/fr-FR/SettingsTab/
+
+Count: réglages
+Changed: modifiés
+ShowChanged: Voir les réglages modifiés
+Search: Chercher un réglage
+Reset: Valeur par défaut
+None: Aucun réglage trouvé.
+Groups/Appearance: Apparence
+Groups/WikiText: WikiText et liens
+Groups/Completion: Complétion
+Groups/Keyboard: Clavier
+Options/auto: Automatique
+Options/yes: Oui
+Options/no: Non
+Options/prose: Prose
+Options/code: Code
+Options/standard: Habituels
+Options/vim: Vim
+Options/tab: Tabulation
+Options/space: Espaces
+Options/top: En haut
+Options/bottom: En bas

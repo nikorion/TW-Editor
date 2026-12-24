@@ -1,0 +1,9 @@
+title: $:/plugins/nikorion/editor/toolbar/search
+tags: $:/tags/EditorToolbar
+list-after: $:/plugins/nikorion/editor/toolbar/redo
+icon: $:/core/images/advanced-search-button
+caption: <<editor-lingo Toolbar/Search/Caption>>
+description: <<editor-lingo Toolbar/Search/Hint>>
+condition: [function[nk-editor-active],<targetTiddler>]
+
+<$action-sendmessage $message="tm-edit-text-operation" $param="search"/>

@@ -1,0 +1,6 @@
+title: $:/plugins/nikorion/editor/settings/groups/
+
+Appearance: followTheme oneDark fontFamily fontSize placeholder cursorThickness cursorBlinkRate highlightActiveLine bracketMatching lineWrapping rightToLeft lineNumbers foldGutter wordCount minimap minimapAutoHide whitespace highlightTrailingWhitespace highlightNewLine
+WikiText: editorMode wikitextMode autoCloseTags listEditing wikitextLint foldByIndent linkPreview linkIcons tiddlerLinkIcon taskCheckbox
+Completion: activateOnTyping minLength selectOnOpen closeOnBlur maxRenderedOptions autocompleteIcons inlineSuggestion tiddlerPreview systemTiddlerCompletion wordCompletion widgetAttributeCompletion attributeValueCompletion filterOperatorCompletion snippetTrigger snippetPreview snippetSource
+Keyboard: keymap vimJK insertModeFirst indentWithTab indentType indentSize closeBrackets searchPosition typingSound

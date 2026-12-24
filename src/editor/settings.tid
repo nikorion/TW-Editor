@@ -1,0 +1,96 @@
+title: $:/plugins/nikorion/editor/settings
+tags: $:/tags/ControlPanel/SettingsTab
+caption: <<editor-lingo Name>>
+subtitle: <<editor-lingo Name>>
+class: nk-editor-modal
+type: text/vnd.tiddlywiki
+
+<!--
+Every setting is a line of default-config.multids. settings/groups says where it goes, settings/controls
+how it is changed: "text" for a field, else the choices of a list; a setting that is not there is a switch.
+Its texts are Settings/<name>/Caption and Settings/<name>/Hint in language/.
+-->
+\function nk-editor-options() [all[shadows+tiddlers]prefix[$:/plugins/nikorion/editor/settings/groups/]get[text]enlist-input[]]
+\function nk-editor-changed() [all[tiddlers]prefix[$:/config/nikorion/editor/]]
+<!-- What the search reads: the name of a setting and its texts -->
+\function nk-editor-searched(name) [<name>] [<name>addprefix[Settings/]addsuffix[/Caption]] [<name>addprefix[Settings/]addsuffix[/Hint]] :map[function[editor-lingo-text],<currentTiddler>] +[join[ ]]
+
+\function nk-editor-found(names,query) [enlist<names>] :filter[function[nk-editor-searched],<currentTiddler>search:title<query>]
+
+\procedure nk-editor-control(config,control,label)
+\whitespace trim
+<%if [<control>match[text]] %>
+<label><span class="nk-editor-hidden"><$text text=<<label>>/></span><$edit-text tiddler=<<config>> tag="input" class="nk-editor-field"/></label>
+<%elseif [<control>!is[blank]] %>
+<label><span class="nk-editor-hidden"><$text text=<<label>>/></span><$select tiddler=<<config>> class="nk-editor-field">
+<$list filter="[enlist<control>]" variable="choice">
+<option value=<<choice>>><$text text={{{ [<choice>addprefix[SettingsTab/Options/]] :map[function[editor-lingo-text],<currentTiddler>] }}}/></option>
+</$list>
+</$select></label>
+<%else%>
+<$checkbox tiddler=<<config>> field="text" checked="yes" unchecked="no" class="nk-editor-switch"><span class="nk-editor-hidden"><$text text=<<label>>/></span></$checkbox>
+<%endif%>
+\end
+
+\procedure nk-editor-option(name)
+\whitespace trim
+<$let
+	config={{{ [<name>addprefix[$:/config/nikorion/editor/]] }}}
+	control={{{ [<name>addprefix[$:/plugins/nikorion/editor/settings/controls/]get[text]] }}}
+	captionKey={{{ [<name>addprefix[Settings/]addsuffix[/Caption]] }}}
+	hintKey={{{ [<name>addprefix[Settings/]addsuffix[/Hint]] }}}
+	label={{{ [function[editor-lingo-text],<captionKey>] }}}
+>
+<div class="nk-editor-setting">
+<div>
+<$link to=<<config>>><$text text=<<label>>/></$link>
+<small><$transclude $variable="editor-lingo" title=<<hintKey>>/></small>
+<%if [<config>is[tiddler]] %>
+<$button><$action-deletetiddler $tiddler=<<config>>/><<editor-lingo SettingsTab/Reset>></$button>
+<%endif%>
+</div>
+<$transclude $variable="nk-editor-control" config=<<config>> control=<<control>> label=<<label>>/>
+</div>
+</$let>
+\end
+
+\procedure nk-editor-show-changed()
+<$action-setfield $tiddler="$:/temp/advancedsearch" text="[all[tiddlers]prefix[$:/config/nikorion/editor/]]"/>
+<$action-setfield $tiddler="$:/temp/advancedsearch/input" text="[all[tiddlers]prefix[$:/config/nikorion/editor/]]"/>
+<$action-setfield $tiddler="$:/temp/advancedsearch/refresh" text="yes"/>
+<$action-setfield $tiddler="$:/state/tab--1498284803" text="$:/core/ui/AdvancedSearch/Filter"/>
+<$action-navigate $to="$:/AdvancedSearch"/>
+\end
+
+<div class="nk-editor-settings">
+
+<$let query={{$:/state/nikorion/editor/settings/search}} searchLabel={{{ [function[editor-lingo-text],[SettingsTab/Search]] }}}>
+
+<$count filter="[function[nk-editor-options]]"/> <<editor-lingo SettingsTab/Count>>, <$count filter="[function[nk-editor-changed]]"/> <<editor-lingo SettingsTab/Changed>>
+
+<%if [function[nk-editor-changed]] %>
+<$button actions=<<nk-editor-show-changed>>><<editor-lingo SettingsTab/ShowChanged>></$button>
+<%endif%>
+
+<label><span class="nk-editor-hidden"><$text text=<<searchLabel>>/></span><$edit-text tiddler="$:/state/nikorion/editor/settings/search" class="nk-editor-field nk-editor-search" default="" tag="input" type="search" placeholder=<<searchLabel>>/></label>
+
+<$list filter="Appearance WikiText Completion Keyboard" variable="group">
+<$let all={{{ [<group>addprefix[$:/plugins/nikorion/editor/settings/groups/]get[text]] }}} names={{{ [function[nk-editor-found],<all>,<query>] +[join[ ]] }}} groupKey={{{ [<group>addprefix[SettingsTab/Groups/]] }}}>
+<%if [<names>!is[blank]] %>
+<h2><$transclude $variable="editor-lingo" title=<<groupKey>>/></h2>
+<$list filter="[enlist<names>]" variable="name">
+<$transclude $variable="nk-editor-option" name=<<name>>/>
+</$list>
+<%endif%>
+</$let>
+</$list>
+
+<$let all={{{ [function[nk-editor-options]join[ ]] }}}>
+<%if [function[nk-editor-found],<all>,<query>count[]match[0]] %>
+<<editor-lingo SettingsTab/None>>
+<%endif%>
+</$let>
+
+</$let>
+
+</div>

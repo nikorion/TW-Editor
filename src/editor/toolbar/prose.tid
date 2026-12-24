@@ -1,0 +1,15 @@
+title: $:/plugins/nikorion/editor/toolbar/prose
+tags: $:/tags/EditorToolbar
+list-after: $:/plugins/nikorion/editor/toolbar/search
+icon: $:/plugins/nikorion/editor/icons/prose
+caption: <<editor-lingo Toolbar/Prose/Caption>>
+description: <<editor-lingo Toolbar/Prose/Hint>>
+condition: [function[nk-editor-active],<targetTiddler>] :and[function[nk-editor-type],<targetTiddler>match[text/vnd.tiddlywiki]]
+custom-icon: yes
+
+\whitespace trim
+<!-- The icon shows the mode that a click gives -->
+<$let other={{{ [function[nk-editor-mode],<targetTiddler>match[prose]then[code]else[prose]] }}}>
+<$transclude $tiddler={{{ [[$:/plugins/nikorion/editor/icons/]addsuffix<other>] }}}/>
+<$action-setfield $tiddler={{{ [[$:/temp/nikorion/editor/mode/]addsuffix<targetTiddler>] }}} text=<<other>>/>
+</$let>

@@ -1,0 +1,4 @@
+title: $:/config/
+
+ShortcutInfo/nk-editor-fullscreen: <<editor-lingo Toolbar/Fullscreen/Hint>>
+shortcuts/nk-editor-fullscreen: alt-shift-F

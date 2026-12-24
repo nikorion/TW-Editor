@@ -1,0 +1,31 @@
+title: $:/plugins/nikorion/editor/language/fr-FR/Phrases/
+
+Find: Rechercher
+Replace: Remplacer
+next: suivant
+previous: précédent
+all: tous
+match case: respecter la casse
+by word: mot entier
+regexp: expression régulière
+replace: remplacer
+replace all: tout remplacer
+close: fermer
+current match: résultat actuel
+on line: à la ligne
+replaced match on line $: résultat remplacé à la ligne $
+replaced $ matches: $ résultats remplacés
+Go to line: Aller à la ligne
+go: aller
+Folded lines: Lignes repliées
+Unfolded lines: Lignes dépliées
+to: à
+folded code: texte replié
+unfold: déplier
+Fold line: Replier
+Unfold line: Déplier
+Completions: Propositions
+No diagnostics: Aucun problème
+Diagnostics: Problèmes
+Control character: Caractère de contrôle
+Selection deleted: Sélection supprimée

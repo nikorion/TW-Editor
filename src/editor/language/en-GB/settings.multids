@@ -1,0 +1,110 @@
+title: $:/plugins/nikorion/editor/language/en-GB/Settings/
+
+followTheme/Caption: Follow the TiddlyWiki theme
+followTheme/Hint: Who colours the editor. Yes: the TiddlyWiki theme alone, through the `tok-*` classes; neither One Dark nor GitHub Light is loaded. Automatic: the same, but only when the theme defines the CSS variable `--codemirror-6-tok-colours`. No: never the theme.
+oneDark/Caption: One Dark theme
+oneDark/Hint: Use the One Dark theme in the editor in dark mode.
+fontFamily/Caption: Font
+fontFamily/Hint: Font of the editor. Empty: the font of the theme.
+fontSize/Caption: Font size
+fontSize/Hint: Size of the text of the editor, with its unit: `16px`.
+placeholder/Caption: Placeholder
+placeholder/Hint: Text shown in an empty editor. Empty: that of the plugin, in the language of the wiki.
+cursorThickness/Caption: Cursor thickness
+cursorThickness/Hint: Thickness of the cursor, with its unit: `1px`.
+cursorBlinkRate/Caption: Cursor blink rate
+cursorBlinkRate/Hint: Duration of a blink, in milliseconds. 0: no blinking.
+highlightActiveLine/Caption: Line of the cursor
+highlightActiveLine/Hint: Highlight the line of the cursor.
+bracketMatching/Caption: Bracket matching
+bracketMatching/Hint: Highlight the bracket that matches the one at the cursor.
+lineWrapping/Caption: Line wrapping
+lineWrapping/Hint: Wrap long lines. Best left on.
+rightToLeft/Caption: Right to left
+rightToLeft/Hint: Write the text from right to left.
+lineNumbers/Caption: Line numbers
+lineNumbers/Hint: Show the line numbers.
+foldGutter/Caption: Fold arrows
+foldGutter/Hint: Show the arrows that fold the text next to the line numbers, which must be shown.
+wordCount/Caption: Word count
+wordCount/Hint: Show the number of words and characters below the editor.
+minimap/Caption: Minimap
+minimap/Hint: Show a small view of the text on the right, to move through it.
+minimapAutoHide/Caption: Hide the minimap
+minimapAutoHide/Hint: Show the minimap only when the pointer is on it.
+whitespace/Caption: Visible spaces
+whitespace/Hint: Mark spaces and tabs.
+highlightTrailingWhitespace/Caption: Spaces at the end of lines
+highlightTrailingWhitespace/Hint: Highlight the spaces left at the end of lines.
+highlightNewLine/Caption: Visible line ends
+highlightNewLine/Hint: Show the sign ↵ at the end of lines.
+editorMode/Caption: Default mode for WikiText
+editorMode/Hint: Prose: text font and larger headings; macros, widgets and filters stay in the code font. Code: all in the code font. A button of the editor toolbar switches the tiddler being edited. System tiddlers (`$:/`) always open in code.
+wikitextMode/Caption: WikiText colours
+wikitextMode/Hint: Colour the WikiText in the editor. Prose mode, closing tags and WikiText checks need it.
+autoCloseTags/Caption: Close tags
+autoCloseTags/Hint: In WikiText, add the closing tag after an opening tag, and `<%endif%>` after `<%if%>`.
+listEditing/Caption: List editing
+listEditing/Hint: In WikiText lists: Enter continues the list, Tab and Shift-Tab change the level, Backspace goes up one level.
+wikitextLint/Caption: WikiText checks
+wikitextLint/Hint: Mark a tag, an `<%if%>` or a definition left open, a `$parameter$` in a `\procedure`, and a misspelt filter operator.
+foldByIndent/Caption: Fold by indent
+foldByIndent/Hint: Also fold blocks of WikiText by their indent.
+linkPreview/Caption: Link preview
+linkPreview/Hint: Show a preview when the pointer is on a link.
+linkIcons/Caption: Icons after links
+linkIcons/Hint: Add an icon that opens the link: click for a web address, double-click for a tiddler, <kbd>Ctrl+click</kbd> for an image.
+tiddlerLinkIcon/Caption: Icon of links to a tiddler
+tiddlerLinkIcon/Hint: Icon added after a link to a tiddler, when "Icons after links" is on.
+taskCheckbox/Caption: Task checkboxes
+taskCheckbox/Hint: In Markdown, show a real checkbox for tasks.
+activateOnTyping/Caption: Completion while typing
+activateOnTyping/Hint: Show completions while typing. When off, press <kbd>Ctrl+Space</kbd> to show them.
+minLength/Caption: Characters before completion
+minLength/Hint: Number of characters to type before completions show. 1: at once. Best left as it is.
+selectOnOpen/Caption: First completion selected
+selectOnOpen/Hint: Select the first completion as soon as the list opens.
+closeOnBlur/Caption: Close outside the editor
+closeOnBlur/Hint: Hide the completion popup when the cursor leaves the editor.
+maxRenderedOptions/Caption: Number of completions
+maxRenderedOptions/Hint: Highest number of completions shown.
+autocompleteIcons/Caption: Completion icons
+autocompleteIcons/Hint: Show an icon before each completion.
+inlineSuggestion/Caption: Suggestion in the text (experimental)
+inlineSuggestion/Hint: Show the suggested text in grey, after the cursor.
+tiddlerPreview/Caption: Tiddler preview
+tiddlerPreview/Hint: Show a preview of the tiddler selected in the completions.
+systemTiddlerCompletion/Caption: Completion of system tiddlers
+systemTiddlerCompletion/Hint: Also complete the titles of system tiddlers.
+wordCompletion/Caption: Completion of the words of the text
+wordCompletion/Hint: Complete the words already in the text being edited.
+widgetAttributeCompletion/Caption: Widget attribute completion
+widgetAttributeCompletion/Hint: Complete the attributes of a widget in its opening tag. They are read from the code of the widget, or from the parameters of a `\widget`.
+attributeValueCompletion/Caption: Attribute value completion
+attributeValueCompletion/Hint: Complete the value of an attribute between its quotes: tiddler titles, fields, variables, messages, CSS classes, and the values found in the code of the widget.
+filterOperatorCompletion/Caption: Filter operator completion
+filterOperatorCompletion/Hint: Complete the operators of a filter, and the functions with a dot in their name.
+snippetTrigger/Caption: Snippet character
+snippetTrigger/Hint: Character that opens the list of snippets. It must differ from the other triggers.
+snippetPreview/Caption: Snippet preview
+snippetPreview/Hint: Show a preview of the snippet selected in the list.
+snippetSource/Caption: Source of snippets
+snippetSource/Hint: Show the title of the snippet below its preview.
+keymap/Caption: Keyboard shortcuts
+keymap/Hint: The usual shortcuts, or those of Vim.
+vimJK/Caption: Vim: leave insert mode with jk
+vimJK/Hint: In vim mode, typing jk leaves insert mode.
+insertModeFirst/Caption: Vim: start in insert mode
+insertModeFirst/Hint: In vim mode, a new tiddler opens in insert mode.
+indentWithTab/Caption: Indent with Tab
+indentWithTab/Hint: The Tab key adds an indent. When off, it leaves the editor.
+indentType/Caption: Indent type
+indentType/Hint: Indent with a tab, or with spaces.
+indentSize/Caption: Indent size
+indentSize/Hint: Width of an indent, in spaces.
+closeBrackets/Caption: Close brackets
+closeBrackets/Hint: Add the closing bracket or quotation mark.
+searchPosition/Caption: Place of the search panel
+searchPosition/Hint: At the top or at the bottom of the editor.
+typingSound/Caption: Typing sound
+typingSound/Hint: Play a short synthesized tone while typing. Off by default.

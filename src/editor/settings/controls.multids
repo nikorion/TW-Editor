@@ -1,0 +1,17 @@
+title: $:/plugins/nikorion/editor/settings/controls/
+
+followTheme: auto yes no
+fontFamily: text
+fontSize: text
+placeholder: text
+cursorThickness: text
+cursorBlinkRate: text
+editorMode: prose code
+tiddlerLinkIcon: text
+minLength: text
+maxRenderedOptions: text
+snippetTrigger: text
+keymap: standard vim
+indentType: tab space
+indentSize: text
+searchPosition: top bottom

@@ -1,0 +1,8 @@
+title: $:/plugins/nikorion/editor/language/en-GB/Lint/
+
+Tag: <{tag}> has no </{tag}>: TiddlyWiki closes it where what contains it ends, so all that follows is inside it.
+If: This <%if%> has no <%endif%>.
+Definition: This {keyword} has no \end: its body runs to the end of the text.
+Parameter: {parameter} is only replaced in a \define: in a {keyword}, write <<{name}>>.
+Operator: Unknown filter operator “{name}”: did you mean “{best}”? As it is, TiddlyWiki reads it as the field “{name}”, which no tiddler has.
+Write: Write {text}

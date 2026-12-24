@@ -1,0 +1,73 @@
+title: $:/plugins/nikorion/editor/language/fr-FR/readme
+type: text/vnd.tiddlywiki
+
+Ce plugin remplace l’éditeur de texte de TiddlyWiki par [[CodeMirror 6|https://codemirror.net]] : syntaxe en couleurs, complétion, repli, curseurs multiples et recherche. Il fonctionne avec tous les thèmes.
+
+!! Prose ou code
+
+Un tiddler en WikiText s’ouvre en mode prose : le texte a l’aspect qu’il aura dans le tiddler, et seuls les macros, les widgets et les filtres restent dans la police du code. Le bouton prose/code de la barre de l’éditeur change le mode du brouillon ouvert. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code.
+
+!! Complétion
+
+Tapez l’un de ces déclencheurs, puis appuyez sur <kbd>Ctrl+Espace</kbd> pour ouvrir la liste. Un réglage permet de l’ouvrir pendant la frappe.
+
+|!Tapez |!Pour obtenir |h
+|`[[` |un lien vers un tiddler |
+|`{{` |un tiddler à transclure |
+|`[img[` |une image |
+|`<<` |une macro |
+|`<$` |un widget, puis ses attributs et leurs valeurs |
+|`#` |un tag pour ce tiddler |
+|`@field:` |un champ pour ce tiddler |
+|`@type:` |le type de ce tiddler |
+|`@t` |un modèle pour ce tiddler |
+|`/` |un extrait : un morceau de texte prêt à l’emploi |
+|`@cmd:` |une commande, comme le plein écran ou les réglages |
+|`@help:` |la liste complète de ces déclencheurs |
+
+Les opérateurs d’un filtre sont complétés à l’intérieur du filtre.
+
+Tout tiddler qui porte le tag `$:/tags/TextEditor/Snippet` est un extrait, et tout tiddler qui porte le tag `$:/tags/TextEditor/Templates` est un modèle.
+
+!! Aide à l’écriture du WikiText
+
+* Le `>` d’une balise ouvrante ajoute sa balise fermante, et un `<%if%>` reçoit son `<%endif%>`.
+* Dans une liste, <kbd>Entrée</kbd> ajoute un élément. <kbd>Tab</kbd> et <kbd>Maj+Tab</kbd> changent son niveau.
+* Un titre replie toute sa section.
+* Une balise ou une définition laissée ouverte est soulignée, tout comme un opérateur de filtre mal écrit.
+
+Chacune de ces aides se désactive dans les réglages : ouvrez le panneau de contrôle, puis l’onglet ''Éditeur''.
+
+!! Raccourcis clavier
+
+Sur Mac, utilisez Cmd à la place de Ctrl.
+
+|!Touches |!Action |h
+|<kbd>Ctrl+Espace</kbd> |ouvrir la liste des propositions |
+|<kbd>Tab</kbd> |accepter la proposition sélectionnée, sinon ajouter un retrait |
+|<kbd>Ctrl+J</kbd> <kbd>Ctrl+K</kbd> |proposition suivante ou précédente |
+|<kbd>Ctrl+F</kbd> |rechercher et remplacer |
+|<kbd>Alt+Maj+F</kbd> |plein écran |
+|<kbd>Ctrl+S</kbd> |enregistrer le texte sans fermer l’éditeur |
+|<kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd> |annuler, rétablir |
+|<kbd>Alt+Haut</kbd> <kbd>Alt+Bas</kbd> |déplacer la ligne |
+|<kbd>Maj+Alt+Haut</kbd> <kbd>Maj+Alt+Bas</kbd> |copier la ligne |
+|<kbd>Maj+Ctrl+K</kbd> |supprimer la ligne |
+|<kbd>Ctrl+/</kbd> |commenter ou non |
+|<kbd>Ctrl+Maj+[</kbd> <kbd>Ctrl+Maj+]</kbd> |replier ou déplier |
+|<kbd>Ctrl+clic</kbd> |ajouter un curseur |
+
+Les raccourcis de Vim se choisissent dans les réglages.
+
+!! Un autre plugin CodeMirror ?
+
+N’installez pas deux éditeurs CodeMirror dans le même wiki : ils se disputeraient les mêmes tiddlers.
+
+!! Remerciements
+
+Cet éditeur doit son existence à deux personnes :
+
+* ''oeyoews'' a écrit le [[plugin CodeMirror 6 pour TiddlyWiki|https://github.com/oeyoews/tiddlywiki-codemirror-6]] à partir duquel celui-ci est construit.
+* ''BurningTreeC'' (Simon Huber) a écrit [[le premier|https://github.com/BurningTreeC/tiddlywiki-codemirror-6]], dont est né celui d’oeyoews, puis [[un second|https://github.com/BurningTreeC/tiddlywiki-codemirror-parser]], qui a inspiré une partie de l’aide à l’écriture du WikiText.
+
+Merci à eux deux. Merci aussi à Marijn Haverbeke pour CodeMirror.

@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14151f">
+<title>TW-Editor</title>
+<meta name="description" content="A TiddlyWiki plugin that replaces the text editor with CodeMirror 6: coloured WikiText, a prose mode, completion, several cursors, search and checks while…">
+<meta name="generator" content="markdown-html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b8a4ff'/%3E%3Cstop%20offset='.55'%20stop-color='%236fd3f2'/%3E%3Cstop%20offset='1'%20stop-color='%23ff9fcf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2314151f'/%3E%3Cpath%20d='M9%208h9a5%205%200%200%201%200%2010h-4l6%206'%20fill='none'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M9%208v16'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<noscript><style>.lang-page[hidden],.lang-page main[hidden]{display:block}.lang-page .langues{display:none}</style></noscript>
+<style>
+@layer reset, base, mise-en-page, composants, code, utilitaires;
+
+/* ---------- Jetons de design ----------
+   Seuils des thèmes de l'utilisateur (2026-12-19, guide documentation-numerique, mode sombre) :
+   7:1 pour tout texte, et en APCA (Lc, valeur absolue) sur chaque fond où la couleur se pose :
+   texte courant Lc 88 (au-dessus de la table d'APCA à 16 px en Noto Sans, graisse 400 ;
+   texte aligné sur le thème TiddlyWiki Flexoki-APCA le 2026-12-19) ; titres, liens, survol, code, accents Lc 75 ;
+   atténué Lc 60 (mesuré : 68) ; commentaires de code Lc 60 ; bordures Lc 15, bordure des
+   boutons 3:1 (WCAG 1.4.11). Teintes et chroma d'origine gardés, seule la clarté OKLCH monte. */
+:root {
+  color-scheme: dark;
+  --fond: #14151f;
+  --fond-haut: #191a28;
+  --surface: #1c1e2c;
+  --surface-2: #242739;
+  --bordure: #555a72; /* Lc 15 sur fond, surface et surface-2 */
+  --bordure-douce: #52576b; /* Lc 15 sur fond et surface */
+  --bordure-controle: #6b7089; /* 3:1 sur fond, surface et surface-2 : contour des boutons (WCAG 1.4.11) */
+
+  --texte: #e1e5f3; /* Lc 88,5 au pire (surface), 12,5:1 ; sans blanc pur */
+  --texte-fort: #eef0f8;
+  --texte-attenue: #c0c4d3;
+
+  --violet: #d5caff; /* titres, accents : Lc 75 et 7:1 sur toutes les surfaces et sur les encadrés */
+  --cyan: #7adefd;
+  --rose: #ffb8da;
+  --ambre: #ffc778;
+  --vert: #86e3b0;
+  --lien: #a2d7ff;
+  --lien-survol: #ffc0d2; /* rose tiré vers le rouge */
+  --degrade: linear-gradient(100deg, var(--violet) 0%, var(--cyan) 52%, var(--rose) 100%);
+
+  --code-fond: #10111a;
+  --code-inline-fond: #252840;
+  --code-inline: #ffc794;
+
+  --police: "Noto Sans", "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Source Sans 3", "DejaVu Sans", system-ui, -apple-system, Roboto, Ubuntu, sans-serif;
+  /* Palatino for every heading (2026-12-09, same stack as the TiddlyWiki theme Flexoki-APCA): Palatino Linotype (Windows),
+     Palatino (macOS), then free clones of it found on Linux: Domitian, TeX Gyre Pagella, P052, URW Palladio L. */
+  --police-titre: "Palatino Linotype", Palatino, Domitian, "TeX Gyre Pagella", P052, "URW Palladio L", "Book Antiqua", Georgia, serif;
+  --police-code: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  --mesure: 33.3em; /* en em : suit la taille du texte ; <= 80 caractères sur les lignes les plus denses (WCAG 1.4.8 AAA, mesuré) */
+  --mesure-large: 54em; /* plafond de la liste « Sources » seulement : tableaux et code vont jusqu'à la marge droite de la page */
+  --sommaire-largeur: 18rem; /* même largeur masquable (panneau superposé) ou non (posé en marge) */
+  --rayon: 0.75rem;
+  --rayon-petit: 0.4rem;
+  --marge: clamp(1rem, 4vw, 2.5rem);
+  --haut-fixe: 1.5rem;
+}
+/* Hors couche, comme les jetons : bouton Sommaire fixe en haut à gauche (bas à ≈ 3,75 rem) tant qu'il est
+   visible ; l'élément focalisé ne doit pas passer dessous (WCAG 2.4.11 et 2.4.12). */
+@media (max-width: 84.99rem) { :root[data-sommaire-js] { --haut-fixe: 4.5rem; } }
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  img, svg { display: block; max-inline-size: 100%; block-size: auto; }
+  button { font: inherit; color: inherit; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    scrollbar-color: var(--bordure) var(--fond);
+    scroll-padding-block-start: var(--haut-fixe);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    isolation: isolate;
+    min-block-size: 100dvh;
+    background: var(--fond);
+    color: var(--texte);
+    font-family: var(--police);
+    font-size: 1rem; /* 16 px à toute largeur, mobile compris, en Noto Sans comme les thèmes TiddlyWiki (2026-12-21 ; 17 px avant) */
+    font-size-adjust: 0.536; /* hauteur des minuscules de Noto Sans : une police de repli parait aussi grande */
+    line-height: 1.6875; /* 27 px, comme les thèmes */
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-wrap: break-word;
+  }
+  ::selection { background: rgb(184 164 255 / 0.32); color: var(--texte-fort); }
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+    border-radius: var(--rayon-petit);
+  }
+  a { color: var(--lien); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.26em; text-decoration-color: rgb(162 215 255 / 0.3); }
+  a:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrée rapide, sortie lente : le rose s'efface en douceur */
+    /* Durées (NN/g, Material) : entrée un peu plus longue que la sortie, 400 ms au plus. */
+    a { transition: color 0.15s ease, text-decoration-color 0.15s ease; }
+    a:hover { transition-duration: 0.2s; }
+    .ancre { transition: opacity 0.2s ease, color 0.2s ease; }
+    :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { transition-duration: 0.3s, 0.2s; }
+  }
+}
+
+@layer mise-en-page {
+  /* Une seule colonne centrée, toujours (en-tête, corps, pied identiques) : le sommaire n'est plus
+     une colonne fixe dans cette grille, voir plus bas — c'est ce qui permet au débordement des
+     tableaux/code (plus bas) de se centrer par un calcul CSS fiable, sans plus avoir à deviner la
+     largeur d'une colonne latérale. */
+  .grille {
+    display: grid;
+    grid-template-columns: minmax(0, var(--mesure));
+    justify-content: center;
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    padding-inline: var(--marge);
+  }
+
+  .entete { position: relative; overflow: clip; padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }
+  /* Halo d'aurore : taches de couleur unie floutées (pas de dégradé), pour que les outils
+     mesurent le contraste réel du texte posé dessus — au plus clair, il garde > 10:1. */
+  .aurore { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .aurore span { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .aurore span:nth-child(1) { inset: -9rem auto auto -6rem; inline-size: 38rem; block-size: 20rem; background-color: rgb(184 164 255 / 0.16); }
+  .aurore span:nth-child(2) { inset: -8rem -6rem auto auto; inline-size: 32rem; block-size: 18rem; background-color: rgb(111 211 242 / 0.12); }
+  .aurore span:nth-child(3) { inset: 2rem auto auto 45%; inline-size: 24rem; block-size: 12rem; background-color: rgb(255 159 207 / 0.07); }
+  .entete h1 {
+    font-family: var(--police-titre);
+    font-size-adjust: none;
+    font-size: 2.35rem; /* 37,6 px, comme le titre d'un tiddler du thème TiddlyWiki */
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    color: var(--texte-fort);
+    text-wrap: balance;
+    margin-block-end: 1.1rem;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .entete h1 {
+      background: var(--degrade);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  .chapo { font-size: 1.18em; line-height: 1.62; color: var(--texte); max-inline-size: 40rem; text-wrap: pretty; }
+  .chapo > * + * { margin-block-start: 0.8em; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1.5rem; }
+  .badges img { block-size: 1.25rem; inline-size: auto; border-radius: 0.25rem; }
+
+  .langues ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin-block-end: 1.6rem; }
+  .langues :is(a, span, button) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    color: var(--texte-attenue);
+    background: none;
+  }
+  .langues button { cursor: pointer; }
+  .langues :is(a, button):hover { color: var(--texte-fort); border-color: var(--violet); }
+  .langues [aria-current], .langues [aria-pressed="true"] { color: var(--fond); background: var(--texte-fort); border-color: var(--texte-fort); }
+
+  .corps { padding-block-end: 4rem; }
+  main:focus { outline: none; }
+  /* Arrivée par le lien d'évitement : liseré cyan à gauche du premier titre, une seconde, puis fondu. */
+  .prose :is(h2, h3, h4)[data-arrivee] { box-shadow: -0.5rem 0 0 0 var(--fond), -0.7rem 0 0 0 var(--cyan); }
+  @media (prefers-reduced-motion: no-preference) { .prose :is(h2, h3, h4) { transition: box-shadow 0.6s ease-out; } }
+  .sommaire {
+    /* Pas de font-size ici (reste hérité du corps, comme .grille) : var(--mesure) est en em et doit
+       se résoudre dans le MÊME contexte de taille que la colonne de texte, pour le positionnement en
+       marge plus bas (calc(50vw - var(--mesure)/2 …)) — sinon le panneau se décale (vécu 2026-10-20 :
+       chevauchait le titre, var(--mesure) valait alors ~22 % de moins que prévu). Taille 0.9rem reportée
+       sur .sommaire ol (rem, indépendant de ce contexte) : rendu visuel inchangé. */
+    line-height: 1.5;
+    margin-block-end: 2.5rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--bordure-douce);
+    border-radius: var(--rayon);
+  }
+  .sommaire h2 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--texte-attenue);
+    margin-block-end: 0.7rem;
+  }
+  .sommaire ol { font-size: 0.9rem; list-style: none; padding: 0; display: grid; gap: 0.1rem; }
+  .sommaire ol ol { padding-inline-start: 0.85rem; margin-block: 0.1rem 0.3rem; }
+  .sommaire a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem; /* cible >= 44 px, WCAG AAA 2.5.5 */
+    padding: 0.28rem 0.7rem;
+    border-inline-start: 2px solid transparent;
+    border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0;
+    color: var(--texte-attenue);
+    text-decoration: none;
+  }
+  .sommaire a:hover { color: var(--texte-fort); background: var(--surface-2); }
+  /* Contour de focus calé sur le bord du lien (décalage -2px = épaisseur de la bordure gauche, coins
+     gauches droits) : son côté gauche se superpose à la barre cyan de la section en cours au lieu de
+     la doubler. */
+  .sommaire a:focus-visible { outline-offset: -2px; border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; }
+  .sommaire a[aria-current] { color: var(--texte-fort); border-inline-start-color: var(--cyan); background: rgb(111 211 242 / 0.08); }
+
+  /* Accordéon natif (<details name=…>) : un seul sous-groupe ouvert à la fois, pas de JS requis.
+     Le lien du h2 reste hors du <summary> (ne porte que le chevron) pour ne pas mélanger navigation
+     et dépli/repli sur un même clic — le chevron est superposé en absolu plutôt que mis en ligne par
+     flex sur <details> lui-même (display: contents y est mal supporté pour garder le dépli natif). */
+  .sommaire li:has(> details) { position: relative; }
+  .sommaire li:has(> details) > a { padding-inline-end: 3.1rem; }
+  .sommaire summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--rayon-petit);
+    color: var(--texte-attenue);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sommaire summary::-webkit-details-marker { display: none; }
+  .sommaire summary:hover { color: var(--texte-fort); background: var(--surface-2); }
+  .sommaire summary svg {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) { .sommaire summary svg { transition: rotate 0.15s ease; } }
+  .sommaire details[open] > summary svg { rotate: 90deg; }
+
+  /* Panneau superposé, replié par défaut : seulement si le JS a pu s'initialiser (attribut posé par
+     page.js sur <html>). Sans JS, le sommaire reste affiché normalement en haut du contenu — aucune
+     règle ci-dessous ne s'applique alors, donc toujours utilisable. */
+  :root[data-sommaire-js] .sommaire {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    inline-size: min(var(--sommaire-largeur), 86vw);
+    max-block-size: none;
+    margin: 0;
+    /* padding-block-start : dégage le bouton « Sommaire » (fixe, même coin), avec la même marge de
+       recul que .entete un peu plus bas (3.25rem) plus un peu d'air sous le bouton. */
+    padding-block: 4.25rem 1.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+    border-inline-end: 1px solid var(--bordure-douce);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: -100% 0;
+    visibility: hidden;
+    box-shadow: 0.5rem 0 2rem rgb(0 0 0 / 0.35);
+    /* Légère transparence (panneau superposé seulement : ici recouvert par le rideau sombre déjà
+       assez opaque derrière, donc sans risque pour le contraste du texte) ; redevient pleine
+       opacité une fois posé en marge (>= 85rem, voir plus bas), où le panneau n'est plus un calque
+       mais un bloc normal du fond de page. */
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+  }
+  /* Le bouton dit déjà « Sommaire » : ne pas le répéter juste en dessous une fois le panneau ouvert.
+     Gardé pour le sans-JS (pas de bouton) et pour la version fixe en marge (>= 85rem, voir plus bas),
+     où rien d'autre n'identifie ce bloc. */
+  :root[data-sommaire-js] .sommaire h2 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-sommaire-js] .sommaire[data-ouvert] { translate: 0 0; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-sommaire-js] .sommaire { transition: translate 0.2s ease, visibility 0s linear 0.2s; }
+    :root[data-sommaire-js] .sommaire[data-ouvert] { transition: translate 0.25s ease, visibility 0s linear 0s; }
+  }
+  .sommaire-rideau {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgb(0 0 0 / 0.5);
+  }
+  :root[data-sommaire-js] .sommaire[data-ouvert] ~ .sommaire-rideau { display: block; }
+
+  /* Assez large pour que la marge gauche de la colonne centrée tienne le sommaire sans la recouvrir :
+     posé là en continu (plus besoin de l'ouvrir). Seuil approximatif (dépend de --mesure, qu'un
+     @media ne peut pas lire). La formule elle-même donne un espacement exact (2,5rem) entre le bord
+     droit du panneau et le bord gauche de la colonne, quelle que soit la valeur de --mesure (les deux
+     utilisent le même terme « 50vw - mesure/2 ») — espacement élargi de 1,5 à 2,5rem suite à un
+     chevauchement constaté 2026-10-20 (trop juste). position: fixed + calc(50vw …) plutôt qu'une
+     colonne de grille : indépendant du flux, aucun calcul de centrage à deviner (cf. le débordement
+     des tableaux plus haut, pour la même raison). */
+  @media (min-width: 85rem) {
+    /* Posé en marge, sans bouton pour l'annoncer : le libellé redevient utile ici. */
+    :root[data-sommaire-js] .sommaire h2 { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
+    :root[data-sommaire-js] .sommaire {
+      inset-block-start: 2rem;
+      inset-block-end: 2rem;
+      inset-inline-start: calc(50vw - var(--mesure) / 2 - var(--sommaire-largeur) - 2.5rem);
+      inline-size: var(--sommaire-largeur);
+      max-block-size: none;
+      padding-block: 1.1rem;
+      translate: 0 0;
+      visibility: visible;
+      box-shadow: none;
+      border-inline-end: 0;
+      background: var(--surface);
+    }
+    .sommaire-rideau { display: none !important; }
+    .sommaire-bouton { display: none !important; }
+  }
+
+  .sommaire-bouton {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 31;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  :root[data-sommaire-js] .sommaire-bouton { display: inline-flex; }
+  .sommaire-bouton:hover { border-color: var(--violet); }
+  .sommaire-bouton svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Fenêtre très étroite : le bouton mord sur la colonne de lecture → icône seule (rond), libellé et
+     raccourci réapparaissent au survol, au focus clavier ou panneau ouvert. Le libellé reste dans
+     l'arbre d'accessibilité (masquage visuel, pas display:none). */
+  @media (max-width: 60.99rem) { /* mesuré : bouton déployé avec « Alt+S » (bord droit à 184 px) mord sur le texte jusqu'à ≈ 950 px */
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) {
+      padding-inline: 0;
+      inline-size: 2.75rem;
+      justify-content: center;
+    }
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) > :is(span, kbd) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Le bouton est en position fixe, rien ne réserve sa place dans le flux : sans cette marge, il
+     recouvre le titre (vécu 2026-10-20, mobile). Seulement tant qu'il est visible (< 85rem). */
+  @media (max-width: 84.99rem) {
+    :root[data-sommaire-js] .entete { padding-block-start: calc(clamp(3rem, 9vw, 6.5rem) + 3.25rem); }
+  }
+
+  .pied { border-block-start: 1px solid var(--bordure-douce); padding-block: 2rem 3rem; font-size: 0.875rem; color: var(--texte-attenue); }
+  .pied code { font-family: var(--police-code); font-size: 0.92em; color: var(--texte); }
+  .pied a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+
+  /* Icônes des normes respectées. Libellé toujours présent pour les lecteurs d'écran ; affiché au
+     survol ou au focus clavier, sans disparaître quand le pointeur le survole (WCAG 1.4.13), et
+     masquable avec Échap (voir page.js). Ancré sur la liste (pas sur chaque icône) pour ne jamais
+     dépasser de l'écran. */
+  .normes { position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; margin-block-start: 0.75rem; }
+  .norme { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--bordure-douce); border-radius: 999px; color: var(--texte-attenue); cursor: default; }
+  .norme:hover, .norme:focus-visible { color: var(--texte-fort); border-color: var(--violet); }
+  .norme svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .norme-libelle {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + 0.5rem);
+    inline-size: max-content;
+    max-inline-size: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .norme:is(:hover, :focus-visible) .norme-libelle { opacity: 1; pointer-events: auto; }
+  :root[data-sans-infobulle] .norme-libelle { opacity: 0 !important; pointer-events: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .norme-libelle { transition: opacity 0.2s ease; }
+    .norme:is(:hover, :focus-visible) .norme-libelle { transition-duration: 0.25s; }
+  }
+
+  .progression {
+    position: fixed;
+    inset: 0 0 auto;
+    block-size: 3px;
+    background: var(--degrade);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 10;
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progression { display: block; animation: progression linear both; animation-timeline: scroll(root); }
+  }
+  @keyframes progression { to { transform: scaleX(1); } }
+}
+
+@layer composants {
+  /* Graisse 400 comme le thème TiddlyWiki (2026-12-19 ; 350 avant) */
+  .prose { font-weight: 400; text-wrap: pretty; hanging-punctuation: first; }
+  .prose > * + * { margin-block-start: 1.15em; }
+  /* Espacement entre deux paragraphes >= 1,5 x l'interligne (1,6875 -> 2,55em), WCAG AAA 1.4.8 : ne
+     concerne que des paragraphes consécutifs (pas ceux voisins d'une liste, d'un tableau, etc.). */
+  .prose p + p { margin-block-start: 2.55em; }
+  /* Paragraphe réduit à un texte en gras (« **Discord** » suivi d'une liste) : c'est un intertitre.
+     Même espace qu'un titre de niveau 5 au-dessus, collé à son contenu en dessous — quel que soit
+     l'élément qui le précède. */
+  .prose p.intertitre { margin-block-start: 1.6rem; }
+  .prose p.intertitre + * { margin-block-start: 0.5em; }
+  .prose :is(h2, h3, h4, h5, h6) + p.intertitre { margin-block-start: 0.75em; }
+
+  .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+    position: relative;
+    font-family: var(--police-titre);
+    font-size-adjust: none;
+    color: var(--texte-fort);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    scroll-margin-block-start: var(--haut-fixe);
+  }
+  /* Titres alignés niveau par niveau sur le thème TiddlyWiki Flexoki-APCA (2026-12-19) : h2 = h1
+     du thème, h3 = h2, h4 = h3 (serif, graisse 400), h5 et h6 = h4 et h5 (police du texte, 600). */
+  .prose h2 {
+    font-size: 1.9em;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-block-start: 4.2rem;
+  }
+  .prose > h2:first-child { margin-block-start: 0; }
+  .prose h2::before {
+    content: "";
+    display: block;
+    inline-size: 2.25rem;
+    block-size: 3px;
+    border-radius: 3px;
+    background: var(--degrade);
+    margin-block-end: 0.9rem;
+  }
+  /* Couleurs des titres tirées de la palette du thème (celles du dégradé du h1) : h2 violet, h3 cyan */
+  .prose h2 { color: var(--violet); }
+  .prose h3 { font-size: 1.5em; font-weight: 400; margin-block-start: 2.2rem; color: var(--cyan); }
+  .prose h4 { font-size: 1.22em; font-weight: 400; margin-block-start: 1.8rem; }
+  .prose :is(h5, h6) { font-family: var(--police); font-size-adjust: inherit; font-size: 1.02em; font-weight: 600; margin-block-start: 1.6rem; color: var(--texte); }
+  .prose h6 { font-size: 0.95em; }
+  .prose :is(h2, h3, h4, h5, h6) + * { margin-block-start: 0.75em; }
+
+  kbd {
+    font-family: var(--police-code);
+    font-size: 0.72em;
+    font-weight: 500;
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--bordure);
+    border-radius: 0.3rem;
+    color: var(--texte-attenue);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .sommaire-bouton kbd { margin-inline-start: 0.15rem; }
+
+  .icone-marque {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    display: inline-block;
+    vertical-align: -0.1em;
+    fill: currentColor;
+  }
+
+  .ancre {
+    margin-inline-start: 0.45em;
+    color: var(--texte-attenue);
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0;
+  }
+  :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { opacity: 1; }
+  .ancre:hover { color: var(--cyan); }
+  @media (hover: none) { .ancre { opacity: 0.95; } }
+
+  .prose strong { color: var(--texte-fort); font-weight: 600; }
+  .prose em { color: inherit; }
+
+  .prose :is(ul, ol) { padding-inline-start: 1.4em; }
+  .prose li + li, .prose li > :is(ul, ol) { margin-block-start: 0.45em; }
+  .prose li > p + p { margin-block-start: 1.5lh; }
+  /* Dans une puce, un bloc de code ou un tableau garde le même air qu'au fil du texte (il collait au
+     texte et à la puce suivante, demande utilisateur 2026-12-22). */
+  .prose li > :is(.tableau, .code) { margin-block: 1.15em; }
+  .prose ul > li::marker { color: var(--violet); }
+  .prose ol > li::marker { color: var(--cyan); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .prose li:has(> input[type="checkbox"]) { list-style: none; margin-inline-start: -1.4em; }
+  .prose input[type="checkbox"] { accent-color: var(--violet); margin-inline-end: 0.5em; vertical-align: -0.1em; }
+
+  .prose a.externe::after, .prose a.externe .mot-fin::after {
+    content: "↗";
+    content: "↗" / "";
+    display: inline-block;
+    margin-inline-start: 0.12em;
+    font-size: 0.78em;
+    text-decoration: none;
+    color: var(--texte-attenue);
+  }
+  /* Lien dont le dernier mot est enveloppé (.mot-fin) : la flèche s'y accroche et ne peut pas passer seule à la
+     ligne. Même idée pour le logo d'une marque (.icone-mot : logo + espace fine + premier mot). */
+  .prose a.externe.avec-fin::after { content: none; }
+  .mot-fin, .icone-mot { white-space: nowrap; }
+  .icone-mot .gloss-bulle { white-space: normal; }
+
+  .prose blockquote {
+    padding: 0.9rem 1.25rem;
+    border-inline-start: 3px solid var(--violet);
+    background: var(--surface);
+    border-radius: 0 var(--rayon) var(--rayon) 0;
+    color: var(--texte);
+  }
+  .prose blockquote > * + * { margin-block-start: 0.7em; }
+  .prose blockquote > p + p { margin-block-start: 1.5lh; }
+
+  .alerte {
+    --teinte: var(--cyan);
+    padding: 1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--teinte) 30%, transparent);
+    border-inline-start: 3px solid var(--teinte);
+    border-radius: var(--rayon-petit) var(--rayon) var(--rayon) var(--rayon-petit);
+    background: color-mix(in srgb, var(--teinte) 7%, var(--fond));
+  }
+  .alerte > * + * { margin-block-start: 0.6em; }
+  .alerte > p:not(.alerte-titre) + p { margin-block-start: 1.5lh; }
+  .alerte-titre { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--teinte); }
+  .alerte-icone { inline-size: 1.15em; block-size: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .alerte-tip { --teinte: var(--vert); }
+  .alerte-important { --teinte: var(--violet); }
+  .alerte-warning { --teinte: var(--ambre); }
+  .alerte-caution { --teinte: #ffc3c2; }
+
+  .prose hr { border: 0; block-size: 1px; background: linear-gradient(90deg, transparent, var(--bordure), transparent); margin-block: 2.5rem; }
+
+  .prose img { border-radius: var(--rayon-petit); }
+  .prose p > img:only-child { margin-inline: auto; }
+
+  /* Débordement contrôlé, aligné à gauche sur le texte (jamais vers la gauche : un débordement
+     centré mordait côté gauche jusque dans la marge du sommaire, vécu 2026-10-20). Tableaux et blocs
+     de code peuvent dépasser --mesure jusqu'à --mesure-large, sans jamais dépasser la marge droite
+     de la page : max-width = distance entre le bord gauche de la colonne de texte (50vw - mesure/2)
+     et le bord droit de la zone de contenu (100vw - marge). Pur CSS (min(), calc()), recalculé par
+     le navigateur à chaque redimensionnement — pas de mesure figée par convertir.mjs. Fiable depuis
+     que le sommaire n'est plus une colonne de la grille (ci-dessus) : plus de centrage asymétrique à
+     deviner, la formule n'a plus qu'à connaître --mesure, --mesure-large et --marge, tous fixes. */
+  .prose > :is(.tableau, .code) {
+    /* Toute la place jusqu'à la marge droite de la page avant de revenir à la ligne (plus de plafond
+       --mesure-large, demandes utilisateur 2026-12-22). */
+    /* fit-content (mot-clé nu, pas la forme fonction fit-content(<cap>) : pas supportée pour
+       inline-size/width hors grille sur ce moteur, vérifié — CSS.supports la rejette) + un plafond en
+       max-inline-size : le bloc ne prend que la largeur dont son contenu a besoin, jusqu'à ce
+       plafond — un tableau compact reste compact, seul un tableau dense déborde réellement jusque là.
+       Avant, inline-size fixait TOUJOURS la largeur au plafond, donc le navigateur (table-layout:
+       auto) devait répartir cet espace entre les colonnes même sans besoin, gonflant au passage toute
+       colonne à l'en-tête long (vécu 2026-10-20). min-inline-size : jamais plus étroit que la colonne
+       de texte (--mesure), pour qu'un petit tableau ne paraisse pas incongru, plus étroit que la
+       prose qui l'entoure. */
+    min-inline-size: min(var(--mesure), 100%);
+    /* Plafond : du bord gauche réel de la colonne (max(marge, 50vw - mesure/2), donc la marge quand la fenêtre
+       est plus étroite que --mesure) jusqu'à la marge droite de la page. */
+    max-inline-size: calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2));
+    inline-size: fit-content;
+  }
+  /* Même débordement pour un bloc placé dans une puce (demande utilisateur 2026-12-22 : un code de liste
+     restait à la largeur de la puce et se coupait). --retrait = retrait de la liste (1.4em par niveau),
+     retiré du plafond pour ne jamais dépasser la marge droite de la page. */
+  .prose li > :is(.tableau, .code) {
+    min-inline-size: 100%;
+    max-inline-size: calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2) - var(--retrait, 1.4em));
+    inline-size: max-content;
+  }
+  .prose :is(ul, ol) :is(ul, ol) > li > :is(.tableau, .code) { --retrait: 2.8em; }
+  .prose :is(ul, ol) :is(ul, ol) :is(ul, ol) > li > :is(.tableau, .code) { --retrait: 4.2em; }
+
+  /* Section « Sources » : une puce = un lien sur une seule ligne, quitte à dépasser la colonne de texte (même
+     plafond que les tableaux). Texte de lien de 80 caractères au plus (convertir.mjs le signale) : assez large dès
+     70 em de fenêtre ; en deçà, retour à la ligne normal plutôt qu'un débordement de la page. */
+  @media (min-width: 70em) {
+    .prose > ul.sources {
+      min-inline-size: min(var(--mesure), 100%);
+      max-inline-size: min(var(--mesure-large), calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2)));
+      inline-size: fit-content;
+    }
+    .prose > ul.sources li { white-space: nowrap; }
+  }
+
+  /* position: relative : les textes réservés aux lecteurs d'écran (.visuellement-cache, en absolu) restent dans le
+     tableau défilant au lieu de prolonger la page vers la droite (débordement horizontal à 375 px, mesuré). */
+  .tableau {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--bordure-douce);
+    border-radius: var(--rayon);
+    background: var(--surface);
+  }
+  /* Pas d'inline-size: 100% ici : une largeur en % empêche le navigateur d'utiliser la taille de
+     contenu réelle de la table (max-content) pour calculer le fit-content du conteneur .tableau
+     ci-dessus — toutes les tables retombaient alors sur le plancher --mesure, qu'elles en aient
+     besoin ou non (vécu 2026-10-20). Laissée libre, la table dicte sa propre largeur ; min-inline-size
+     évite seulement qu'elle s'écrase sous celle du conteneur si son contenu est plus étroit. */
+  .tableau table { min-inline-size: 100%; border-collapse: collapse; font-size: 0.94em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .tableau th, .tableau td { padding: 0.65rem 1rem; text-align: start; vertical-align: top; }
+  /* Jamais de coupure au milieu d'un mot dans une case (demande utilisateur 2026-12-22) : aux espaces,
+     après un tiret ou une barre ; un mot plus long que la place fait défiler le tableau. */
+  .tableau :is(th, td, th *, td *) { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .tableau thead th { background: var(--surface-2); color: var(--texte-fort); font-weight: 650; white-space: nowrap; }
+  .tableau tbody tr + tr { border-block-start: 1px solid var(--bordure-douce); }
+  .tableau tbody tr:hover { background: rgb(255 255 255 / 0.025); }
+  .tableau :is(th, td).aligne-center { text-align: center; }
+  .tableau :is(th, td).aligne-right { text-align: end; }
+
+  /* Notes de cellules trop longues (voir --lignes-cellule dans convertir.mjs) */
+  .note-marque { color: var(--violet); font-weight: 650; text-decoration: none; }
+  .note-marque:hover, .note-marque:focus-visible { color: var(--cyan); }
+  .notes-tableau { margin-block-start: 0.6rem; display: grid; gap: 0.35rem; }
+  .prose .notes-tableau { list-style: none; padding: 0; }
+  .prose .notes-tableau li + li { margin-block-start: 0; }
+  .notes-tableau li { font-size: 0.92em; color: var(--texte-attenue); }
+  .notes-tableau em { color: var(--texte); font-style: italic; }
+
+  /* Lien d'évitement : tombe du haut du viewport, centré sur la colonne de texte, à la même distance
+     du bord haut que le bouton « Sommaire » (1rem). Chute rapide puis ralentie sur le dernier dixième
+     du trajet. Caché au-dessus du viewport tant qu'il n'a pas le focus (reste focusable). */
+  /* Glossaire : termes liés à leur première occurrence (trait pointillé, hérite la couleur du texte pour
+     ne pas être confondus avec un lien externe) et liste de définitions avec lien de retour. */
+  .gloss { color: inherit; text-decoration-style: dotted; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.26em; }
+  .gloss:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
+  /* Infobulle de la définition, en plus du lien vers le glossaire (qui reste le chemin accessible au
+     tactile et sans survol). Positionnée par page.js en position fixe (ne dépasse jamais d'un tableau
+     défilant ni de l'écran). Masquée aux lecteurs d'écran (aria-hidden) : la définition leur est donnée
+     par aria-describedby sur le lien. WCAG 1.4.13 respecté : survolable (un pont invisible de 1,5 rem
+     comble l'écart avec le mot, le pointeur peut y passer sans la fermer), masquable avec Échap,
+     persistante. Confort : la boîte visible est décalée du mot, donc le pointeur posé sur le mot ne la
+     recouvre pas. Largeur : s'étend jusqu'à 34 rem (~80 caractères, AAA 1.4.8) ou jusqu'à la marge
+     droite si elle est plus proche (page.js), avant de passer à la ligne. */
+  .gloss-bulle {
+    display: block;
+    position: fixed;
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.4;
+    pointer-events: none;
+    z-index: 40;
+    inline-size: max-content;
+    max-inline-size: min(34rem, calc(100vw - 1rem));
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--violet) 65%, var(--surface-2));
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal; /* le mot (.gloss-mot) est en nowrap : sans ça le texte ne passe jamais à la ligne et déborde */
+    text-wrap: pretty;
+  }
+  /* Pont invisible entre le mot et la boîte (même hauteur que l'écart posé par page.js) : le pointeur
+     peut le traverser sans fermer l'infobulle. */
+  .gloss-bulle::before { content: ""; position: absolute; inset-inline: 0; block-size: 1.5rem; }
+  .gloss-bulle[data-cote="bas"]::before { inset-block-start: -1.5rem; }
+  .gloss-bulle[data-cote="haut"]::before { inset-block-end: -1.5rem; }
+  :root[data-sans-infobulle] .gloss-bulle { display: none !important; }
+  /* Apparition / disparition : fondu et zoom depuis le mot (départ lent, arrivée vive), ~0,3 s dans les
+     deux sens. page.js pose visibility:visible à l'ouverture et la retire à la fermeture ; la visibilité
+     bascule après le fondu à la fermeture (délai) pour que l'effet inverse soit visible. Sans animation
+     si l'utilisateur préfère moins de mouvement. */
+  .gloss-bulle { transition: opacity 0.2s cubic-bezier(0.6, 0, 0.2, 1), scale 0.2s cubic-bezier(0.6, 0, 0.2, 1), visibility 0s linear 0.2s; }
+  .gloss-bulle[style*="visible"] { opacity: 1; scale: 1; pointer-events: auto; transition-duration: 0.3s, 0.3s, 0s; transition-delay: 0s; }
+  .gloss-bulle[data-cote="bas"] { transform-origin: top left; }
+  .gloss-bulle[data-cote="haut"] { transform-origin: bottom left; }
+  @media (prefers-reduced-motion: reduce) { .gloss-bulle { transition: none; } }
+  /* Cible d'au moins 24 px de haut (WCAG 2.5.8) : en tableau, les lignes en Noto Sans 16 px sont
+     espacées de 23 px ; le lien en bloc en ligne écarte la sienne, deux cibles ne se chevauchent pas. */
+  a[id^="glossaire-ref-"] { display: inline-block; min-block-size: 1.5rem; }
+  :is(.glossaire, .prose dl) dt { margin-block-start: 1.1em; font-weight: 650; color: var(--texte-fort); }
+  :is(.glossaire, .prose dl) dt:first-child { margin-block-start: 0; }
+  :is(.glossaire, .prose dl) dd { margin-inline-start: 0; margin-block-start: 0.2em; }
+
+  /* Surlignage ==x==, indices/exposants, notes de bas de page [^1]. Surlignage : #f4e9b8 sur #3d3300 = 10,3:1. */
+  .prose mark { background: #3d3300; color: #f4e9b8; padding-inline: 0.2em; border-radius: 0.2em; }
+  .prose :is(sub, sup) { line-height: 0; }
+  /* Formules (MathML rendu à la génération) : héritent la couleur du texte ; la formule en bloc défile si trop large. */
+  .prose math { font-size: 1.1em; }
+  .prose .formule { margin-block: 1.4rem; overflow-x: auto; padding-block: 0.4rem; }
+  .prose .formule:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .note-ref a { color: var(--violet); font-weight: 650; text-decoration: underline; padding-inline: 0.1em; }
+  .note-ref a:hover, .note-ref a:focus-visible { color: var(--cyan); }
+  .notes-bas { margin-block-start: 3rem; padding-block-start: 1rem; border-block-start: 1px solid var(--bordure-douce); }
+  .notes-bas li { font-size: 0.92em; color: var(--texte-attenue); }
+  .note-retour { margin-inline-start: 0.3em; text-decoration: underline; color: var(--violet); }
+  .note-retour:hover, .note-retour:focus-visible { color: var(--cyan); }
+  .gloss-retour { margin-inline-start: 0.4em; text-decoration: none; }
+  .gloss-retour:hover { text-decoration: underline; }
+
+  .evitement {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 50%;
+    translate: -50% -300%;
+    z-index: 32;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+  }
+  .evitement:hover { border-color: var(--violet); }
+  .evitement:focus { translate: -50% 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .evitement:focus { animation: chute 0.4s both; }
+  }
+  @keyframes chute {
+    0% { translate: -50% -300%; animation-timing-function: cubic-bezier(0.3, 0.6, 0.8, 0.9); }
+    60% { translate: -50% -30%; animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+    100% { translate: -50% 0; }
+  }
+  /* Colonne étroite (téléphone) : le lien centré chevauche le bouton « Sommaire » ; le bouton descend
+     alors sous lui tant que le lien a le focus. */
+  @media (max-width: 34rem) {
+    :root[data-sommaire-js]:has(.evitement:focus) .sommaire-bouton { inset-block-start: 4rem; }
+  }
+}
+
+@layer code {
+  :not(pre) > code {
+    font-family: var(--police-code);
+    font-size: 0.87em;
+    padding: 0.1em 0.32em;
+    border-radius: 0.3rem;
+    background: var(--code-inline-fond);
+    color: var(--code-inline);
+    box-shadow: inset 0 0 0 1px rgb(255 180 110 / 0.13);
+    font-variant-ligatures: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  a > code { color: inherit; }
+  /* Couleur hexadécimale citée en code : pastille de la couleur devant le code (convertir.mjs,
+     pastillerCouleurs ; une classe .pastille-<hex> par couleur). Double liseré, clair dedans et
+     sombre dehors, pour qu'une couleur proche du fond reste visible. La pastille ne quitte jamais
+     son code en fin de ligne. */
+  .couleur { white-space: nowrap; }
+  .pastille {
+    display: inline-block;
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    margin-inline-end: 0.3em;
+    vertical-align: -0.08em;
+    border-radius: 0.2em;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.6);
+  }
+  /* Couleurs forcées : la pastille montre une donnée, sa couleur ne doit pas être remplacée. */
+  @media (forced-colors: active) { .pastille { forced-color-adjust: none; } }
+
+  .code {
+    border: 1px solid var(--bordure-douce);
+    border-radius: var(--rayon);
+    background: var(--code-fond);
+    overflow: hidden;
+  }
+  .code-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0.5rem 0.35rem 1rem;
+    border-block-end: 1px solid var(--bordure-douce);
+    background: var(--surface);
+  }
+  .code-langue svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-langue { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  /* Métadonnées d'un bloc : système (icône + libellé) et nom de fichier, à côté du langage ou des onglets,
+     chacun séparé par un filet. En largeur étroite, le libellé d'un système à icône se masque (reste lu). */
+  .code-gauche { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.75rem; min-inline-size: 0; }
+  .code-meta, .code-meta-actif { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0; min-inline-size: 0; }
+  .code-meta-actif { flex: 1; }
+  .code-meta-actif[hidden] { display: none; }
+  /* Filet entre les onglets et le langage de l'onglet actif. */
+  .code-meta-actif > .code-langue { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); }
+  .code-meta-actif > .code-meta { margin-inline-start: 0.75rem; }
+  .code-systeme, .code-titre { display: inline-flex; align-items: center; gap: 0.4rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--texte-attenue); }
+  .code-meta > :nth-child(n + 2) { margin-inline-start: 0.75rem; }
+  .code-titre { font-family: var(--police-code); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .code-systeme svg.icone-systeme { inline-size: 1.05em; block-size: 1.05em; flex: none; fill: currentColor; stroke: none; }
+  .code-systeme svg.icone-systeme.trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-systemes-liste { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .code-systemes-liste svg.icone-systeme { margin-inline: 0.1rem; }
+  @media (max-width: 30rem) {
+    .code-systeme.avec-icone .code-systeme-texte { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  /* Ligne mise en valeur ({2,5-7} dans l'info string) : fond teinté + liseré, sans atténuer les autres lignes. */
+  .ligne-vive { display: inline-block; min-inline-size: calc(100% + 2.3rem); margin-inline: -1.15rem; padding-inline: 1.15rem; background: rgb(111 211 242 / 0.12); box-shadow: inset 3px 0 0 var(--cyan); }
+  .copier {
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--bordure-controle);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--texte-attenue);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+  .copier { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+  .copier svg { inline-size: 1em; block-size: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .copier[data-etat="ok"] svg { display: none; }
+  .copier:hover { color: var(--texte-fort); border-color: var(--violet); background: var(--surface-2); }
+  .copier[data-etat="ok"] { color: var(--vert); border-color: currentColor; }
+
+  /* Onglets d'un bloc de code (un langage / interpréteur par onglet). Sans JS : tous les panneaux affichés l'un
+     sous l'autre, chacun précédé de son titre ; avec JS (data-onglets-js sur <html>) : onglets. */
+  .onglets { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .onglet {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-block-size: 2.75rem; padding: 0.2rem 0.9rem;
+    border: 1px solid transparent; border-radius: 999px;
+    background: none; color: var(--texte-attenue);
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer;
+  }
+  .onglet svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet:hover { color: var(--texte-fort); }
+  .onglet[aria-selected="true"] { color: var(--texte-fort); background: var(--surface-2); border-color: var(--bordure); box-shadow: inset 0 -2px 0 var(--cyan); }
+  .onglet-titre { display: flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.5rem 1.15rem; border-block-end: 1px solid var(--bordure-douce); background: var(--surface); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  .onglet-titre svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet-panneau + .onglet-panneau { border-block-start: 1px solid var(--bordure-douce); }
+  :root[data-onglets-js] .onglet-titre { display: none; }
+  :root:not([data-onglets-js]) .code-onglets > .code-tete { display: none; }
+
+  .code pre {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    font-family: var(--police-code);
+    font-size: 0.88em;
+    line-height: 1.65;
+    tab-size: 2;
+    color: #dfe2ee;
+    font-variant-ligatures: none;
+  }
+  /* Le <code> imbriqué reprend la police et la taille du <pre> : sans cela, la feuille UA lui impose le
+     générique « monospace » (pile --police-code ignorée, taille réduite par le navigateur). */
+  .code pre code { font-family: inherit; font-size: inherit; }
+  .code pre:focus-visible { outline-offset: -2px; border-radius: 0; }
+
+  /* Coloration highlight.js sur --code-fond : chaque teinte >= 7:1 et Lc 75, commentaires >= 7:1 et Lc 60 */
+  .hljs-comment, .hljs-quote { color: #aeb2c4; font-style: italic; }
+  .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag { color: #d1c4ff; }
+  .hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-tag { color: #9fe3b4; }
+  .hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link { color: #ffc98a; }
+  .hljs-title, .hljs-title.function_, .hljs-section { color: #a9d0ff; }
+  .hljs-built_in, .hljs-type, .hljs-title.class_, .hljs-meta { color: #7ad9f3; }
+  .hljs-attr, .hljs-attribute, .hljs-name, .hljs-selector-class, .hljs-selector-id { color: #ffb7db; }
+  .hljs-variable, .hljs-template-variable, .hljs-params, .hljs-property { color: #f5c595; }
+  .hljs-deletion { color: #ffbbba; }
+  /* Shell (posés par colorerCommandes, pas par highlight.js) : programme appelé, et options -x / --xxx. */
+  .hljs-commande { color: #a8d0ff; font-weight: 600; } /* Lc 75 sur --code-fond */
+  .hljs-option { color: #e6cb94; } /* Lc 76 */
+  .hljs-emphasis { font-style: italic; }
+  .hljs-strong { font-weight: 700; }
+}
+
+@layer utilitaires {
+  .visuellement-cache {
+    position: absolute !important;
+    inline-size: 1px; block-size: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    .entete h1 { color: CanvasText; background: none; }
+    .progression, .prose h2::before { display: none; }
+    .sommaire a[aria-current] { border-inline-start-color: Highlight; }
+  }
+
+  @media print {
+    :root { --fond: #fff; --texte: #1a1a1a; --texte-fort: #000; --texte-attenue: #444; --lien: #0645ad; --code-fond: #f6f6f8; --code-inline-fond: #eee; --code-inline: #6b2c00; --surface: #f6f6f8; --surface-2: #ececf0; --bordure: #ccc; --bordure-douce: #ddd; color-scheme: light; }
+    body { background: #fff; font-size: 11pt; }
+    .entete h1 { color: #000; background: none; }
+    .sommaire, .progression, .copier, .ancre, .evitement, .gloss-bulle, .onglets { display: none !important; }
+    :root[data-onglets-js] .onglet-panneau[hidden] { display: block !important; }
+    :root[data-onglets-js] .onglet-titre { display: flex !important; }
+    .grille { grid-template-columns: 1fr !important; }
+    .prose > :is(.tableau, .code), .prose li > :is(.tableau, .code) { width: auto; max-width: 100%; inline-size: auto; min-inline-size: 0; }
+  .code pre { white-space: pre-wrap; color: #1a1a1a; }
+    .prose a.externe::after, .prose a.externe.avec-fin::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+    .prose a.externe .mot-fin::after { content: none; }
+    .prose :is(h2, h3) { break-after: avoid; }
+    .code, .tableau, .alerte { break-inside: avoid; }
+  }
+}
+</style>
+</head>
+<body>
+<a class="evitement" href="#en-contenu">Skip to content</a>
+<div class="progression" aria-hidden="true"></div>
+<div class="lang-page" lang="en" data-lang="en" data-titre="TW-Editor" data-description="A TiddlyWiki plugin that replaces the text editor with CodeMirror 6: coloured WikiText, a prose mode, completion, several cursors, search and checks while…" data-evitement="Skip to content" data-sommaire="Contents" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C"><header class="entete" aria-label="English">
+<div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grille">
+<div class="entete-texte">
+<nav class="langues" aria-label="Language"><ul><li><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></li><li><button type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button></li></ul></nav>
+<h1>TW-Editor</h1>
+<div class="chapo">
+<p>A TiddlyWiki plugin that replaces the text editor with CodeMirror 6: coloured WikiText, a prose mode, completion, several cursors, search and checks while writing. The interface is in English and in French.</p>
+</div>
+<p class="badges"><img src="https://img.shields.io/badge/status-experimental-orange" alt="Status" loading="lazy" decoding="async">
+<img src="https://img.shields.io/badge/TiddlyWiki-%E2%89%A55.4.0-blue" alt="TiddlyWiki" loading="lazy" decoding="async"></p>
+</div>
+</div>
+</header>
+<div class="grille corps">
+<nav class="sommaire" aria-labelledby="en-sommaire-titre">
+<h2 id="en-sommaire-titre">Contents</h2>
+<ol><li><a href="#en-overview">Overview</a></li><li><a href="#en-installation">Installation</a></li><li><a href="#en-development">Development</a><details name="sommaire-groupe-en"><summary aria-label="Subsections of Development"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#en-where-things-are">Where things are</a></li><li><a href="#en-adding-a-setting">Adding a setting</a></li><li><a href="#en-adding-a-language">Adding a language</a></li><li><a href="#en-colouring-the-syntax-from-a-theme">Colouring the syntax from a theme</a></li><li><a href="#en-updating-codemirror">Updating CodeMirror</a></li></ol></details></li><li><a href="#en-credits">Credits</a></li><li><a href="#en-license">License</a></li></ol>
+</nav>
+<main id="en-contenu" tabindex="-1" aria-label="English">
+<article class="prose">
+<h2 id="en-overview">Overview<a class="ancre" href="#en-overview"><span class="visuellement-cache">Link to section « Overview »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li><strong>Prose or code</strong>: a WikiText tiddler looks almost as it will once saved, with larger headings and the font of the text. Only macros, widgets and filters keep the code font.</li>
+<li><strong>WikiText read as TiddlyWiki reads it</strong>: the colours come from an analysis of the syntax, code blocks and nested filters included.</li>
+<li><strong>Completion</strong>: links, images, macros, widgets with their attributes and values, filter operators, tags, fields, snippets.</li>
+<li><strong>Help while writing</strong>: closing tags, list items, folding of sections, warnings on a tag left open or on a misspelt filter operator.</li>
+<li><strong>Any theme, any palette</strong>: the editor uses the colours of the palette of the wiki. A theme can also colour the syntax itself.</li>
+</ul>
+<p>The <code>readme</code> tab of the plugin explains how to use it; its settings are in the control panel.</p>
+<h2 id="en-installation">Installation<a class="ancre" href="#en-installation"><span class="visuellement-cache">Link to section « Installation »</span><span aria-hidden="true">#</span></a></h2>
+<p>The plugin is not published yet. Build it (see <a href="#en-development">Development</a>), then drag <code>dist/TW-Editor-Plugin.json</code> onto your wiki and reload the page. It requires TiddlyWiki 5.4.0 or later.</p>
+<div class="alerte alerte-warning" role="note" aria-label="Warning">
+<div class="alerte-titre"><svg class="alerte-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>Warning</div>
+<p>Do not keep two CodeMirror editors in the same wiki: they would compete for the same tiddlers. Remove the other one first, for example that of oeyoews or that of BurningTreeC.</p>
+</div>
+<h2 id="en-development">Development<a class="ancre" href="#en-development"><span class="visuellement-cache">Link to section « Development »</span><span aria-hidden="true">#</span></a></h2>
+<p>Clone <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> next to this repository: <code>pnpm dev</code> runs it.</p>
+<div class="code" role="group" aria-labelledby="en-code-1-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-1-b" data-copier="" hidden aria-labelledby="en-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
+<span class="hljs-commande">pnpm</span> engine         <span class="hljs-comment"># src/editor/modules/engine.min.js, from engine/</span>
+<span class="hljs-commande">pnpm</span> engine:watch   <span class="hljs-comment"># the same, at each change</span>
+<span class="hljs-commande">pnpm</span> dev            <span class="hljs-comment"># dev wiki with hot reload; the URL is printed on start</span>
+<span class="hljs-commande">pnpm</span> build          <span class="hljs-comment"># dist/TW-Editor-Plugin.json and docs/ (demo wiki)</span></code></pre>
+</div>
+<p><code>pnpm build</code> alone needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to a folder where <code>nikorion/editor</code> leads to <code>src/editor</code>.</p>
+<h3 id="en-where-things-are">Where things are<a class="ancre" href="#en-where-things-are"><span class="visuellement-cache">Link to section « Where things are »</span><span aria-hidden="true">#</span></a></h3>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-1">
+<table data-tableau="1">
+<caption id="en-tableau-titre-1" class="visuellement-cache">Where things are</caption>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>engine/</code></td>
+<td data-cell="0-1">JavaScript of the editor, as modules</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>engine/wikitext/</code></td>
+<td data-cell="1-1">Analysis of WikiText</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>src/editor/</code></td>
+<td data-cell="2-1">The plugin, as TiddlyWiki loads it</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>src/editor/language/</code></td>
+<td data-cell="3-1">Texts, one folder per language</td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>wiki/</code></td>
+<td data-cell="4-1">Dev wiki and demo</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>CodeMirror comes as dozens of npm packages, and TiddlyWiki cannot load them one by one. <code>scripts/build-engine.cjs</code> gathers them with <code>engine/</code> into a single file. That file is committed: the plugin can be built without it being made again. After a change in <code>engine/</code>, run <code>pnpm engine</code> and commit both.</p>
+<h3 id="en-adding-a-setting">Adding a setting<a class="ancre" href="#en-adding-a-setting"><span class="visuellement-cache">Link to section « Adding a setting »</span><span aria-hidden="true">#</span></a></h3>
+<ol>
+<li>Give its default value in <code>src/editor/default-config.multids</code>.</li>
+<li>Add its name to a group in <code>src/editor/settings/groups.multids</code>.</li>
+<li>If it is not a switch, say so in <code>src/editor/settings/controls.multids</code>: <code>text</code>, or the list of its choices.</li>
+<li>Write its <code>Caption</code> and its <code>Hint</code> in <code>settings.multids</code>, in each language.</li>
+<li>Read it in <code>engine/</code> with <code>conf.&lt;name&gt;()</code>.</li>
+</ol>
+<h3 id="en-adding-a-language">Adding a language<a class="ancre" href="#en-adding-a-language"><span class="visuellement-cache">Link to section « Adding a language »</span><span aria-hidden="true">#</span></a></h3>
+<p>Copy <code>src/editor/language/fr-FR/</code> under the code of the language and translate its files. A text that is missing is shown in English. <code>phrases.multids</code> holds the texts of CodeMirror itself, whose names are the English texts.</p>
+<h3 id="en-colouring-the-syntax-from-a-theme">Colouring the syntax from a theme<a class="ancre" href="#en-colouring-the-syntax-from-a-theme"><span class="visuellement-cache">Link to section « Colouring the syntax from a theme »</span><span aria-hidden="true">#</span></a></h3>
+<p>The editor gives each piece of code a stable class: <code>tok-keyword</code>, <code>tok-heading</code>, <code>tok-lang-css</code>… A theme that styles these classes sets the CSS variable <code>--codemirror-6-tok-colours</code> on <code>:root</code>. The editor then loads neither One Dark nor GitHub Light.</p>
+<h3 id="en-updating-codemirror">Updating CodeMirror<a class="ancre" href="#en-updating-codemirror"><span class="visuellement-cache">Link to section « Updating CodeMirror »</span><span aria-hidden="true">#</span></a></h3>
+<p>The versions of the packages are fixed in <code>package.json</code>. Update them together, run <code>pnpm engine</code>, then try the editor: several copies of <code>@codemirror/state</code> or <code>@codemirror/view</code> would break it, hence the <code>overrides</code> of <code>pnpm-workspace.yaml</code>.</p>
+<h2 id="en-credits">Credits<a class="ancre" href="#en-credits"><span class="visuellement-cache">Link to section « Credits »</span><span aria-hidden="true">#</span></a></h2>
+<p>This editor owes its existence to two people, warmly thanked here:</p>
+<ul>
+<li><strong>oeyoews</strong> wrote the <a href="https://github.com/oeyoews/tiddlywiki-codemirror-6" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> TiddlyWiki</span> CodeMirror 6 <span class="mot-fin">plugin</span></a> from which this one is built. A large part of the code in <code>engine/</code> is still theirs.</li>
+<li><strong>BurningTreeC</strong> (Simon Huber) wrote the <a href="https://github.com/BurningTreeC/tiddlywiki-codemirror-6" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> first</span> CodeMirror 6 plugin for <span class="mot-fin">TiddlyWiki</span></a>, from which that of oeyoews was born, then a <a href="https://github.com/BurningTreeC/tiddlywiki-codemirror-parser" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> second</span> <span class="mot-fin">one</span></a>, which inspired part of the help with WikiText.</li>
+</ul>
+<p>Thanks also to Marijn Haverbeke for <a href="https://codemirror.net" class="externe avec-fin" rel="noopener"><span class="mot-fin">CodeMirror</span></a>. Developed with assistance from Anthropic Claude for code, review and documentation.</p>
+<h2 id="en-license">License<a class="ancre" href="#en-license"><span class="visuellement-cache">Link to section « License »</span><span aria-hidden="true">#</span></a></h2>
+<p>MIT License: see <code>LICENSE</code>, which keeps the notices of oeyoews and of Simon Huber. The libraries included are listed in the <code>license</code> tab of the plugin.</p>
+</article>
+</main>
+</div>
+<footer class="pied" aria-label="English">
+<div class="grille">
+<p>Page generated from <code>README.md</code> · <time datetime="2026-12-24">December 24, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<ul class="normes" aria-label="Standards and conventions followed"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA: no violation detected by axe-core (automated check, not exhaustive)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">Valid HTML: html-validate, recommended rules, 0 errors</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Offline, no trackers: system fonts, no external script or stylesheet</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Full keyboard support: skip link, contents (Alt+S, arrows), every control reachable</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Reduced motion honoured: animations off when the system asks for it</span></li></ul>
+</div>
+</footer></div>
+<div class="lang-page" lang="fr" data-lang="fr" data-titre="TW-Editor" data-description="Un plugin TiddlyWiki qui remplace l’éditeur de texte par CodeMirror 6 : WikiText en couleurs, mode prose, complétion, curseurs multiples, recherche et…" data-evitement="Aller au contenu" data-sommaire="Sommaire" data-copie-ok="Code copié dans le presse-papiers" data-copie-echec="Copie impossible : le code est sélectionné, utilisez Ctrl+C" hidden><header class="entete" aria-label="Français">
+<div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grille">
+<div class="entete-texte">
+<nav class="langues" aria-label="Langue"><ul><li><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></li><li><button type="button" data-lang="fr" lang="fr" aria-pressed="true">Français</button></li></ul></nav>
+<h1>TW-Editor</h1>
+<div class="chapo">
+<p>Un plugin TiddlyWiki qui remplace l’éditeur de texte par CodeMirror 6&nbsp;: WikiText en couleurs, mode prose, complétion, curseurs multiples, recherche et vérifications pendant l’écriture. L’interface est en français et en anglais.</p>
+</div>
+<p class="badges"><img src="https://img.shields.io/badge/%C3%A9tat-exp%C3%A9rimental-orange" alt="État" loading="lazy" decoding="async">
+<img src="https://img.shields.io/badge/TiddlyWiki-%E2%89%A55.4.0-blue" alt="TiddlyWiki" loading="lazy" decoding="async"></p>
+</div>
+</div>
+</header>
+<div class="grille corps">
+<nav class="sommaire" aria-labelledby="fr-sommaire-titre">
+<h2 id="fr-sommaire-titre">Sommaire</h2>
+<ol><li><a href="#fr-présentation">Présentation</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-développement">Développement</a><details name="sommaire-groupe-fr"><summary aria-label="Sous-sections de Développement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#fr-où-se-trouve-quoi">Où se trouve quoi</a></li><li><a href="#fr-ajouter-un-réglage">Ajouter un réglage</a></li><li><a href="#fr-ajouter-une-langue">Ajouter une langue</a></li><li><a href="#fr-colorer-la-syntaxe-depuis-un-thème">Colorer la syntaxe depuis un thème</a></li><li><a href="#fr-mettre-codemirror-à-jour">Mettre CodeMirror à jour</a></li></ol></details></li><li><a href="#fr-crédits">Crédits</a></li><li><a href="#fr-licence">Licence</a></li></ol>
+</nav>
+<main id="fr-contenu" tabindex="-1" aria-label="Français" hidden>
+<article class="prose">
+<h2 id="fr-présentation">Présentation<a class="ancre" href="#fr-présentation"><span class="visuellement-cache">Lien vers la section « Présentation »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li><strong>Prose ou code</strong>&nbsp;: un tiddler en WikiText a presque l’aspect qu’il aura une fois enregistré, avec des titres plus grands et la police du texte. Seuls les macros, les widgets et les filtres gardent la police du code.</li>
+<li><strong>WikiText lu comme TiddlyWiki le lit</strong>&nbsp;: les couleurs viennent d’une analyse de la syntaxe, blocs de code et filtres imbriqués compris.</li>
+<li><strong>Complétion</strong>&nbsp;: liens, images, macros, widgets avec leurs attributs et leurs valeurs, opérateurs de filtre, tags, champs, extraits de texte.</li>
+<li><strong>Aide à l’écriture</strong>&nbsp;: balises fermantes, éléments de liste, repli des sections, avertissement sur une balise laissée ouverte ou sur un opérateur de filtre mal écrit.</li>
+<li><strong>Tous les thèmes, toutes les palettes</strong>&nbsp;: l’éditeur prend les couleurs de la palette du wiki. Un thème peut aussi colorer lui-même la syntaxe.</li>
+</ul>
+<p>L’onglet <code>readme</code> du plugin explique comment s’en servir. Ses réglages se trouvent dans le panneau de contrôle.</p>
+<h2 id="fr-installation">Installation<a class="ancre" href="#fr-installation"><span class="visuellement-cache">Lien vers la section « Installation »</span><span aria-hidden="true">#</span></a></h2>
+<p>Le plugin n’est pas encore publié. Construisez-le (voir <a href="#fr-développement">Développement</a>), puis déposez <code>dist/TW-Editor-Plugin.json</code> sur votre wiki et rechargez la page. Il demande TiddlyWiki 5.4.0 ou plus récent.</p>
+<div class="alerte alerte-warning" role="note" aria-label="Attention">
+<div class="alerte-titre"><svg class="alerte-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>Attention</div>
+<p>Ne gardez pas deux éditeurs CodeMirror dans le même wiki&nbsp;: ils se disputeraient les mêmes tiddlers. Retirez d’abord l’autre, par exemple celui d’oeyoews ou celui de BurningTreeC.</p>
+</div>
+<h2 id="fr-développement">Développement<a class="ancre" href="#fr-développement"><span class="visuellement-cache">Lien vers la section « Développement »</span><span aria-hidden="true">#</span></a></h2>
+<p>Clonez <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> à côté de ce dépôt&nbsp;: <code>pnpm dev</code> s’en sert.</p>
+<div class="code" role="group" aria-labelledby="fr-code-1-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-1-b" data-copier="" hidden aria-labelledby="fr-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
+<span class="hljs-commande">pnpm</span> engine         <span class="hljs-comment"># src/editor/modules/engine.min.js, à partir de engine/</span>
+<span class="hljs-commande">pnpm</span> engine:watch   <span class="hljs-comment"># de même, à chaque modification</span>
+<span class="hljs-commande">pnpm</span> dev            <span class="hljs-comment"># wiki de développement, rechargé à chaud ; l'adresse s'affiche au démarrage</span>
+<span class="hljs-commande">pnpm</span> build          <span class="hljs-comment"># dist/TW-Editor-Plugin.json et docs/ (wiki de démonstration)</span></code></pre>
+</div>
+<p>Lancé seul, <code>pnpm build</code> a besoin de <code>TIDDLYWIKI_PLUGIN_PATH</code>&nbsp;: donnez-lui un dossier où <code>nikorion/editor</code> mène à <code>src/editor</code>.</p>
+<h3 id="fr-où-se-trouve-quoi">Où se trouve quoi<a class="ancre" href="#fr-où-se-trouve-quoi"><span class="visuellement-cache">Lien vers la section « Où se trouve quoi »</span><span aria-hidden="true">#</span></a></h3>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-2">
+<table data-tableau="2">
+<caption id="fr-tableau-titre-2" class="visuellement-cache">Où se trouve quoi</caption>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>engine/</code></td>
+<td data-cell="0-1">JavaScript de l’éditeur, en modules</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>engine/wikitext/</code></td>
+<td data-cell="1-1">Analyse du WikiText</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>src/editor/</code></td>
+<td data-cell="2-1">Le plugin, tel que TiddlyWiki le charge</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>src/editor/language/</code></td>
+<td data-cell="3-1">Textes, un dossier par langue</td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>wiki/</code></td>
+<td data-cell="4-1">Wiki de développement et démonstration</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>CodeMirror est livré en dizaines de paquets npm, que TiddlyWiki ne peut pas charger un à un. <code>scripts/build-engine.cjs</code> les réunit avec <code>engine/</code> dans un seul fichier. Ce fichier est versionné&nbsp;: on peut construire le plugin sans le refaire. Après une modification dans <code>engine/</code>, lancez <code>pnpm engine</code> et versionnez les deux.</p>
+<h3 id="fr-ajouter-un-réglage">Ajouter un réglage<a class="ancre" href="#fr-ajouter-un-réglage"><span class="visuellement-cache">Lien vers la section « Ajouter un réglage »</span><span aria-hidden="true">#</span></a></h3>
+<ol>
+<li>Donnez sa valeur par défaut dans <code>src/editor/default-config.multids</code>.</li>
+<li>Ajoutez son nom à un groupe de <code>src/editor/settings/groups.multids</code>.</li>
+<li>Si ce n’est pas un interrupteur, indiquez-le dans <code>src/editor/settings/controls.multids</code>&nbsp;: <code>text</code>, ou la liste de ses choix.</li>
+<li>Écrivez ses textes <code>Caption</code> et <code>Hint</code> dans <code>settings.multids</code>, pour chaque langue.</li>
+<li>Lisez-le dans <code>engine/</code> avec <code>conf.&lt;nom&gt;()</code>.</li>
+</ol>
+<h3 id="fr-ajouter-une-langue">Ajouter une langue<a class="ancre" href="#fr-ajouter-une-langue"><span class="visuellement-cache">Lien vers la section « Ajouter une langue »</span><span aria-hidden="true">#</span></a></h3>
+<p>Copiez <code>src/editor/language/fr-FR/</code> sous le code de la langue, puis traduisez ses fichiers. Un texte absent s’affiche en anglais. <code>phrases.multids</code> contient les textes de CodeMirror lui-même, qui ont pour nom le texte anglais.</p>
+<h3 id="fr-colorer-la-syntaxe-depuis-un-thème">Colorer la syntaxe depuis un thème<a class="ancre" href="#fr-colorer-la-syntaxe-depuis-un-thème"><span class="visuellement-cache">Lien vers la section « Colorer la syntaxe depuis un thème »</span><span aria-hidden="true">#</span></a></h3>
+<p>L’éditeur donne à chaque morceau de code une classe stable&nbsp;: <code>tok-keyword</code>, <code>tok-heading</code>, <code>tok-lang-css</code>… Un thème qui met ces classes en forme définit la variable CSS <code>--codemirror-6-tok-colours</code> sur <code>:root</code>. L’éditeur ne charge alors ni One Dark ni GitHub Light.</p>
+<h3 id="fr-mettre-codemirror-à-jour">Mettre CodeMirror à jour<a class="ancre" href="#fr-mettre-codemirror-à-jour"><span class="visuellement-cache">Lien vers la section « Mettre CodeMirror à jour »</span><span aria-hidden="true">#</span></a></h3>
+<p>Les versions des paquets sont fixées dans <code>package.json</code>. Mettez-les à jour ensemble, lancez <code>pnpm engine</code>, puis essayez l’éditeur&nbsp;: plusieurs copies de <code>@codemirror/state</code> ou de <code>@codemirror/view</code> le casseraient, d’où les <code>overrides</code> de <code>pnpm-workspace.yaml</code>.</p>
+<h2 id="fr-crédits">Crédits<a class="ancre" href="#fr-crédits"><span class="visuellement-cache">Lien vers la section « Crédits »</span><span aria-hidden="true">#</span></a></h2>
+<p>Cet éditeur doit son existence à deux personnes, chaleureusement remerciées ici&nbsp;:</p>
+<ul>
+<li><strong>oeyoews</strong> a écrit le <a href="https://github.com/oeyoews/tiddlywiki-codemirror-6" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> plugin</span> CodeMirror 6 pour <span class="mot-fin">TiddlyWiki</span></a> à partir duquel celui-ci est construit. Une grande partie du code de <code>engine/</code> vient encore de là.</li>
+<li><strong>BurningTreeC</strong> (Simon Huber) a écrit le <a href="https://github.com/BurningTreeC/tiddlywiki-codemirror-6" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> premier</span> plugin CodeMirror 6 pour <span class="mot-fin">TiddlyWiki</span></a>, dont est né celui d’oeyoews, puis un <a href="https://github.com/BurningTreeC/tiddlywiki-codemirror-parser" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">second</span></span></a>, qui a inspiré une partie de l’aide au WikiText.</li>
+</ul>
+<p>Merci aussi à Marijn Haverbeke pour <a href="https://codemirror.net" class="externe avec-fin" rel="noopener"><span class="mot-fin">CodeMirror</span></a>. Développé avec l’aide de Claude (Anthropic) pour le code, la relecture et la documentation.</p>
+<h2 id="fr-licence">Licence<a class="ancre" href="#fr-licence"><span class="visuellement-cache">Lien vers la section « Licence »</span><span aria-hidden="true">#</span></a></h2>
+<p>Licence MIT&nbsp;: voir <code>LICENSE</code>, qui garde les mentions d’oeyoews et de Simon Huber. Les bibliothèques incluses sont citées dans l’onglet <code>license</code> du plugin.</p>
+</article>
+</main>
+</div>
+<footer class="pied" aria-label="Français">
+<div class="grille">
+<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-12-24">24 décembre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<ul class="normes" aria-label="Normes et conventions respectées"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA : aucune violation détectée par axe-core (contrôle automatique, non exhaustif)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">HTML valide : html-validate, règles recommandées, 0 erreur</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Hors ligne, sans traceur : polices système, aucun script ni style externe</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Clavier complet : lien d’évitement, sommaire (Alt+S, flèches), tous les contrôles atteignables</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Mouvement réduit respecté : animations coupées si le système le demande</span></li></ul>
+</div>
+</footer></div>
+<p class="visuellement-cache" role="status" id="annonce"></p>
+<script type="module" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C" data-sommaire="Contents">
+// Amélioration progressive : la page reste complète sans JavaScript.
+const reglages = document.querySelector('script[data-copie-ok]').dataset;
+// Textes d'interface dans la langue d'un élément : sur une page qui fusionne plusieurs langues, chaque
+// bloc .lang-page porte les siens ; sinon, ceux de la page (attributs data- du <script>).
+const textes = (el) => el.closest('.lang-page')?.dataset ?? reglages;
+const annonce = document.getElementById('annonce');
+const dire = (texte) => { annonce.textContent = ''; requestAnimationFrame(() => { annonce.textContent = texte; }); };
+
+// Boutons « Copier » des blocs de code
+for (const bouton of document.querySelectorAll('[data-copier]')) {
+  const texte = bouton.querySelector('.copier-texte');
+  const libelle = texte.textContent;
+  bouton.hidden = false;
+  bouton.addEventListener('click', async () => {
+    const bloc = bouton.closest('.code');
+    const code = bloc.querySelector('.onglet-panneau:not([hidden]) code') ?? bloc.querySelector('code');
+    try {
+      await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
+      bouton.dataset.etat = 'ok';
+      texte.textContent = '✓';
+      dire(textes(bouton).copieOk);
+    } catch {
+      getSelection().selectAllChildren(code);
+      dire(textes(bouton).copieEchec);
+    }
+    setTimeout(() => { texte.textContent = libelle; delete bouton.dataset.etat; }, 1800);
+  });
+}
+
+// Sommaire : panneau superposé repliable (en dessous de 85rem ; au-dessus, posé dans la marge
+// gauche en continu par le CSS seul, ce bloc ne fait alors plus qu'ouvrir/fermer un attribut inerte).
+// Page qui fusionne plusieurs langues : un sommaire par bloc de langue, donc un bouton par bloc, posé
+// en tête du bloc (masqué avec lui) ; les raccourcis clavier n'agissent que sur la langue affichée.
+for (const sommaire of document.querySelectorAll('.sommaire')) {
+  const bloc = sommaire.closest('.lang-page');
+  const affiche = () => !bloc?.hidden;
+  sommaire.id ||= bloc ? `${bloc.dataset.lang}-sommaire-panneau` : 'sommaire-panneau';
+  document.documentElement.dataset.sommaireJs = '';
+
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'sommaire-bouton';
+  bouton.setAttribute('aria-expanded', 'false');
+  bouton.setAttribute('aria-controls', sommaire.id);
+  bouton.setAttribute('aria-keyshortcuts', 'Alt+S');
+  // Sur Mac, la touche Alt s'appelle Option (⌥).
+  const touches = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌥ S' : 'Alt+S';
+  bouton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h11"/></svg><span>${textes(sommaire).sommaire}</span><kbd aria-hidden="true">${touches}</kbd>`;
+  sommaire.querySelector('h2')?.insertAdjacentHTML('beforeend', ` <kbd aria-hidden="true">${touches}</kbd>`);
+  // Après le lien d'évitement, qui doit rester le premier élément atteint par Tab (page fusionnée : en
+  // tête du bloc de langue, qui suit ce lien).
+  const evitement = document.querySelector('.evitement');
+  if (bloc) bloc.prepend(bouton);
+  else if (evitement) evitement.after(bouton);
+  else document.body.prepend(bouton);
+
+  const rideau = document.createElement('div');
+  rideau.className = 'sommaire-rideau';
+  sommaire.insertAdjacentElement('afterend', rideau);
+
+  // Panneau ouvert : tout le reste de la page (hors panneau, bouton, rideau, annonces) devient inert, comme
+  // derrière une fenêtre de dialogue : ni clavier ni lecteur d'écran n'en sortent.
+  let inertes = [];
+  const rendreInerte = () => {
+    for (let n = sommaire; n && n !== document.body; n = n.parentElement) {
+      for (const frere of n.parentElement.children) {
+        if (frere === n || frere === bouton || frere === rideau || frere.matches('script, #annonce') || frere.inert) continue;
+        frere.inert = true; inertes.push(frere);
+      }
+    }
+  };
+  const fermer = () => {
+    if (!sommaire.hasAttribute('data-ouvert')) return;
+    for (const n of inertes) n.inert = false;
+    inertes = [];
+    sommaire.removeAttribute('data-ouvert');
+    bouton.setAttribute('aria-expanded', 'false');
+    // Rend le focus au bouton seulement s'il était dans le panneau (sinon il resterait coincé dans un
+    // panneau caché).
+    if (sommaire.contains(document.activeElement)) bouton.focus();
+  };
+  const ouvrir = () => {
+    sommaire.setAttribute('data-ouvert', '');
+    bouton.setAttribute('aria-expanded', 'true');
+    rendreInerte();
+    sommaire.querySelector('a')?.focus();
+  };
+  bouton.addEventListener('click', () => (sommaire.hasAttribute('data-ouvert') ? fermer() : ouvrir()));
+  // Raccourci Alt+S (WCAG 2.1.4 : une lettre seule gênerait la dictée vocale, qui tape des lettres).
+  // Sur Mac, Option+S produit « ß » : la touche physique (KeyS) est acceptée quand e.key n'est pas une
+  // lettre simple. Ctrl exclu, car AltGr = Ctrl+Alt sous Windows. Ouvre le sommaire et y place le
+  // focus ; le referme si déjà ouvert (bouton visible, < 85rem), sinon (panneau fixe en marge) place
+  // simplement le focus sur la section en cours.
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const k = e.key?.toLowerCase();
+    if (k !== 's' && !(e.code === 'KeyS' && !/^[a-z]$/.test(k ?? ''))) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]') || !affiche()) return;
+    e.preventDefault();
+    if (bouton.getClientRects().length > 0) {
+      if (sommaire.hasAttribute('data-ouvert')) fermer();
+      else ouvrir();
+    } else {
+      (sommaire.querySelector('a[aria-current]') ?? sommaire.querySelector('a'))?.focus();
+    }
+  });
+  rideau.addEventListener('click', fermer);
+  sommaire.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !sommaire.hasAttribute('data-ouvert')) return;
+    fermer();
+  });
+  // Confort : flèches Haut/Bas (et Début/Fin) parcourent les liens d'un même niveau, en plus de Tab.
+  // Entrée sur un lien le suit toujours. Pour un élément à sous-éléments : Droite déplie son groupe et
+  // entre dans le premier sous-élément ; Gauche, depuis un sous-élément, replie le groupe et remonte au
+  // parent. Bas sur un élément dont le groupe est déjà déplié entre dedans ; Bas depuis le dernier
+  // sous-élément passe au suivant du niveau supérieur, Haut depuis le premier remonte au parent, et Haut
+  // sur l'élément qui suit un groupe déplié arrive sur son dernier sous-élément. Simple raccourci : aucun rôle ARIA ajouté.
+  sommaire.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const actif = document.activeElement;
+    if (!actif?.matches?.('a') || !sommaire.contains(actif)) return;
+    const lienDe = (li) => li?.querySelector(':scope > a');
+    const li = actif.closest('li');
+    const groupe = li.querySelector(':scope > details');
+    const groupeParent = li.parentElement.closest('details');
+
+    if (e.key === 'ArrowRight' && groupe) {
+      e.preventDefault();
+      groupe.open = true;
+      groupe.querySelector('a')?.focus();
+      return;
+    }
+    if (e.key === 'ArrowLeft' && groupeParent) {
+      e.preventDefault();
+      groupeParent.open = false;
+      lienDe(groupeParent.closest('li')).focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+
+    const fratrie = [...li.parentElement.children].map(lienDe).filter((a) => a?.offsetParent !== null);
+    const i = fratrie.indexOf(actif);
+    let cible;
+    if (e.key === 'Home') cible = fratrie[0];
+    else if (e.key === 'End') cible = fratrie.at(-1);
+    else if (e.key === 'ArrowDown') {
+      // Groupe déjà déplié : Bas entre directement dans ses sous-éléments.
+      if (groupe?.open) cible = groupe.querySelector('a');
+      else {
+        cible = fratrie[i + 1];
+        if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li').nextElementSibling);
+      }
+    } else {
+      cible = fratrie[i - 1];
+      if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li'));
+      // Symétrique : en remontant sur un élément dont le groupe est déplié, on arrive sur son dernier sous-élément.
+      else if (cible) {
+        const precedent = cible.closest('li').querySelector(':scope > details[open]');
+        if (precedent) cible = [...precedent.querySelectorAll('a')].at(-1);
+      }
+    }
+    if (!cible) return;
+    e.preventDefault();
+    cible.focus();
+  });
+}
+
+// Sommaire : section en cours de lecture
+const liens = new Map([...document.querySelectorAll('.sommaire a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+if (liens.size && 'IntersectionObserver' in window) {
+  const titres = [...document.querySelectorAll('.prose :is(h2, h3)[id]')].filter((h) => liens.has(h.id));
+  const visibles = new Set();
+  let actif = null;
+  const activer = (id) => {
+    if (id === actif) return;
+    liens.get(actif)?.removeAttribute('aria-current');
+    actif = id;
+    const lien = liens.get(id);
+    if (!lien) return;
+    lien.setAttribute('aria-current', 'location');
+    const groupe = lien.closest('details');
+    const sommaire = lien.closest('.sommaire');
+    // Replie tout accordéon resté ouvert d'une section précédente : l'exclusivité native de
+    // <details name=…> ne joue que si un AUTRE groupe du même nom s'ouvre ; elle ne se déclenche
+    // pas quand la section active n'a elle-même aucun groupe (lien de h2 hors accordéon).
+    for (const autre of sommaire.querySelectorAll('details[open]')) {
+      if (autre !== groupe) autre.open = false;
+    }
+    if (groupe && !groupe.open) groupe.open = true;
+    if (sommaire.scrollHeight > sommaire.clientHeight) lien.scrollIntoView({ block: 'nearest' });
+  };
+  // Page fusionnée : seuls comptent les titres de la langue affichée ; changer de langue recalcule
+  // aussitôt la section en cours (sinon le sommaire de la nouvelle langue n'en marque aucune avant
+  // le prochain défilement).
+  const recalculer = () => {
+    const affiches = titres.filter((h) => !h.closest('.lang-page[hidden]'));
+    const premier = affiches.find((h) => visibles.has(h));
+    if (premier) return activer(premier.id);
+    const dessus = affiches.filter((h) => h.getBoundingClientRect().top < 0).at(-1);
+    activer(dessus?.id ?? affiches[0]?.id);
+  };
+  const observateur = new IntersectionObserver((entrees) => {
+    for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
+    recalculer();
+  }, { rootMargin: '0px 0px -65% 0px' });
+  titres.forEach((h) => observateur.observe(h));
+  const bascule = new MutationObserver(recalculer);
+  for (const bloc of document.querySelectorAll('.lang-page')) bascule.observe(bloc, { attributeFilter: ['hidden'] });
+}
+
+// Infobulles des normes (pied de page) : Échap les masque (WCAG 1.4.13, « dismissible »), jusqu'au
+// moment où le pointeur entre dans un autre élément que celui survolé, ou au prochain changement de focus.
+// Un simple mouvement sur le même mot ne la fait pas revenir (sinon Échap ne servait à rien à la souris).
+{
+  const racine = document.documentElement;
+  let survole = null;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    racine.dataset.sansInfobulle = '';
+    survole = [...document.querySelectorAll(':hover')].at(-1) ?? null;
+  });
+  const reafficher = () => { racine.removeAttribute('data-sans-infobulle'); survole = null; };
+  document.addEventListener('pointerover', (e) => { if (!survole || !survole.contains(e.target)) reafficher(); });
+  document.addEventListener('focusin', reafficher);
+}
+
+// Infobulles des termes du glossaire : positionnées en fixe sous (ou au-dessus du) mot, bornées à
+// l'écran ; visibles au survol et au focus du lien, masquées par Échap (voir plus haut). Sans JS,
+// le lien vers le glossaire reste le seul accès, ce qui suffit.
+{
+  const bulles = [...document.querySelectorAll('.gloss-bulle')];
+  // Marge de page (variable CSS --marge, peut être une expression) mesurée via un padding.
+  const marges = () => {
+    const sonde = document.createElement('div');
+    // Propriété par propriété, pas cssText : compatible avec une CSP stricte (style-src sans unsafe-inline).
+    sonde.style.position = 'absolute';
+    sonde.style.visibility = 'hidden';
+    sonde.style.setProperty('padding-inline-end', 'var(--marge, 1rem)');
+    document.body.append(sonde);
+    const droite = parseFloat(getComputedStyle(sonde).paddingRight) || 16;
+    sonde.remove();
+    return { droite };
+  };
+  const cacher = () => { for (const b of bulles) { b.style.visibility = ''; } };
+  window.addEventListener('scroll', cacher, { passive: true });
+  for (const mot of document.querySelectorAll('.gloss-mot')) {
+    const bulle = mot.querySelector('.gloss-bulle');
+    const placer = () => requestAnimationFrame(() => {
+      const r = mot.querySelector('a').getClientRects()[0];
+      if (!r) return;
+      // Largeur : au plus 34 rem (lisibilité, ~80 caractères), et jamais au-delà de la marge droite de la
+      // page ; si le mot est trop près de cette marge, la bulle recule vers la gauche (pas moins de 16 rem).
+      // L'écart avec le mot est comblé par un pont invisible (::before, CSS) : survolable, WCAG 1.4.13.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      bulle.style.inlineSize = '';
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, innerWidth - 16)}px`;
+      const marge = 8, droite = innerWidth - marges().droite, mini = Math.min(16 * rem, droite - marge);
+      const gauche = Math.max(marge, Math.min(r.left, droite - Math.min(bulle.offsetWidth, mini)));
+      bulle.style.left = `${gauche}px`;
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, droite - gauche)}px`;
+      // Resserre la boîte sur sa ligne la plus longue (le CSS ne sait pas le faire après un retour à la
+      // ligne) : étendue du texte mesurée avec les rectangles de ses lignes, hors zoom d'animation en cours.
+      const plage = document.createRange();
+      plage.selectNodeContents(bulle);
+      const rects = [...plage.getClientRects()].filter((c) => c.width > 0);
+      if (rects.length) {
+        const zoom = bulle.getBoundingClientRect().width / bulle.offsetWidth || 1;
+        const etendue = (Math.max(...rects.map((c) => c.right)) - Math.min(...rects.map((c) => c.left))) / zoom;
+        const st = getComputedStyle(bulle);
+        const cadre = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + parseFloat(st.borderLeftWidth) + parseFloat(st.borderRightWidth);
+        bulle.style.inlineSize = `${Math.ceil(etendue + cadre) + 1}px`;
+      }
+      const haut = bulle.offsetHeight, ecart = 1.5 * rem; // = hauteur du pont invisible (CSS)
+      const dessous = r.bottom + ecart + haut + marge <= innerHeight;
+      bulle.dataset.cote = dessous ? 'bas' : 'haut';
+      bulle.style.top = `${dessous ? r.bottom + ecart : r.top - ecart - haut}px`;
+      bulle.style.visibility = 'visible';
+    });
+    mot.addEventListener('mouseenter', placer);
+    mot.addEventListener('focusin', placer);
+    mot.addEventListener('mouseleave', () => { bulle.style.visibility = ''; });
+    mot.addEventListener('focusout', () => { bulle.style.visibility = ''; });
+  }
+}
+
+// Onglets des blocs de code (WAI-ARIA tabs : flèches gauche/droite, Début/Fin, onglet actif seul dans l'ordre
+// de tabulation, activation au focus). Choisir un système change tous les blocs qui ont le même onglet ; le langage de l'onglet actif s'affiche à droite des onglets.
+{
+  const groupes = [...document.querySelectorAll('.code-onglets')];
+  if (groupes.length) document.documentElement.dataset.ongletsJs = '';
+  const choisir = (groupe, onglet) => {
+    for (const t of groupe.querySelectorAll('[role="tab"]')) {
+      const actif = t === onglet;
+      t.setAttribute('aria-selected', String(actif));
+      t.tabIndex = actif ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !actif;
+    }
+    for (const m of groupe.querySelectorAll('[data-pour]')) m.hidden = m.dataset.pour !== onglet.id;
+    const copier = groupe.querySelector('[data-copier]');
+    if (copier) copier.setAttribute('aria-labelledby', `${copier.id} ${onglet.id}`);
+  };
+  const synchroniser = (onglet) => {
+    for (const g of groupes) {
+      const pareil = g.querySelector(`[role="tab"][data-onglet="${CSS.escape(onglet.dataset.onglet)}"]`);
+      if (pareil) choisir(g, pareil);
+    }
+  };
+  for (const g of groupes) {
+    const liste = g.querySelector('[role="tablist"]');
+    liste.hidden = false;
+    for (const t of liste.querySelectorAll('[role="tab"]')) {
+      t.hidden = false;
+      const panneau = document.getElementById(t.getAttribute('aria-controls'));
+      panneau.setAttribute('role', 'tabpanel');
+      panneau.setAttribute('aria-labelledby', t.id);
+    }
+    choisir(g, g.querySelector('[role="tab"][aria-selected="true"]'));
+    liste.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) synchroniser(t); });
+    liste.addEventListener('keydown', (e) => {
+      const onglets = [...liste.querySelectorAll('[role="tab"]')];
+      const i = onglets.indexOf(document.activeElement);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const cible = { ArrowRight: onglets[(i + 1) % onglets.length], ArrowLeft: onglets[(i - 1 + onglets.length) % onglets.length], Home: onglets[0], End: onglets.at(-1) }[e.key];
+      if (!cible) return;
+      e.preventDefault();
+      cible.focus();
+      synchroniser(cible);
+    });
+  }
+}
+
+// Lien d'évitement : main reçoit le focus sans contour ; le premier titre affiche un liseré cyan une
+// seconde (CSS [data-arrivee]) pour montrer où la lecture reprend.
+{
+  for (const lien of document.querySelectorAll('.evitement')) {
+    lien.addEventListener('click', () => {
+      const cible = document.querySelector(lien.getAttribute('href'));
+      const titre = cible?.querySelector('.prose :is(h2, h3, h4)');
+      if (!titre) return;
+      titre.dataset.arrivee = '';
+      setTimeout(() => delete titre.dataset.arrivee, 1000);
+    });
+  }
+}
+
+
+// Bascule de langue (pages fusionnées dans un seul fichier). Chaque bloc a ses boutons dans son
+// en-tête ; le bouton cliqué disparaît avec son bloc, le focus passe donc au bouton enfoncé du bloc
+// affiché (qui annonce la langue). Sans JS, le <style> posé dans <noscript> (voir <head>) affiche
+// toutes les langues à la suite (hidden des .lang-page et de leur <main> neutralisés) et masque les
+// boutons, inutiles.
+{
+  const blocs = [...document.querySelectorAll('.lang-page')];
+  const boutons = [...document.querySelectorAll('.lang-page .langues button[data-lang]')];
+  if (boutons.length && blocs.length) {
+    const basculer = (langue, { focaliser = false } = {}) => {
+      const bloc = blocs.find((b) => b.dataset.lang === langue);
+      if (!bloc) return;
+      for (const b of blocs) b.hidden = b.querySelector('main').hidden = b !== bloc;
+      document.documentElement.lang = langue;
+      document.title = bloc.dataset.titre;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', bloc.dataset.description || '');
+      const evitement = document.querySelector('.evitement');
+      if (evitement) {
+        evitement.setAttribute('href', '#' + langue + '-contenu');
+        evitement.textContent = bloc.dataset.evitement;
+      }
+      if (focaliser) bloc.querySelector('.langues button[aria-pressed="true"]')?.focus();
+    };
+    for (const bouton of boutons) bouton.addEventListener('click', () => basculer(bouton.dataset.lang, { focaliser: true }));
+    const disponibles = blocs.map((b) => b.dataset.lang);
+    const preferee = (navigator.languages ?? [navigator.language])
+      .map((l) => l.slice(0, 2).toLowerCase())
+      .find((l) => disponibles.includes(l));
+    if (preferee) basculer(preferee);
+  }
+}</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+title: $:/plugins/nikorion/editor/toolbar/redo
+tags: $:/tags/EditorToolbar
+list-after: $:/plugins/nikorion/editor/toolbar/undo
+icon: $:/plugins/nikorion/editor/icons/redo
+caption: <<editor-lingo Toolbar/Redo/Caption>>
+description: <<editor-lingo Toolbar/Redo/Hint>>
+condition: [function[nk-editor-active],<targetTiddler>]
+
+<$action-sendmessage $message="tm-edit-text-operation" $param="redo"/>

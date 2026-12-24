@@ -1,0 +1,4 @@
+title: $:/plugins/nikorion/editor/icons/prose
+tags: $:/tags/Image
+
+<svg class="tc-image-nk-editor-prose tc-image-button" width="22pt" height="22pt" viewBox="0 0 128 128"><g fill-rule="evenodd"><rect width="72" height="16" x="8" y="12" rx="4"/><rect width="112" height="12" x="8" y="44" rx="4"/><rect width="112" height="12" x="8" y="68" rx="4"/><rect width="76" height="12" x="8" y="92" rx="4"/></g></svg>

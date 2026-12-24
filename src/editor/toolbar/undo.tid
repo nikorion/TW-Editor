@@ -1,0 +1,8 @@
+title: $:/plugins/nikorion/editor/toolbar/undo
+tags: $:/tags/EditorToolbar
+icon: $:/plugins/nikorion/editor/icons/undo
+caption: <<editor-lingo Toolbar/Undo/Caption>>
+description: <<editor-lingo Toolbar/Undo/Hint>>
+condition: [function[nk-editor-active],<targetTiddler>]
+
+<$action-sendmessage $message="tm-edit-text-operation" $param="undo"/>

@@ -1,0 +1,11 @@
+title: $:/plugins/nikorion/editor/language/en-GB/Commands/
+
+Settings: Editor settings
+Fullscreen: Full screen
+WikiFullscreen: Full screen of the whole wiki
+Vim: Vim shortcuts, on or off
+Copy: Copy the text
+NewSnippet: New snippet
+NewTemplate: New template
+Source: Source code of the plugin
+Issue: Report a problem

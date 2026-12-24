@@ -1,0 +1,4 @@
+title: $:/plugins/nikorion/editor/icons/plain
+tags: $:/tags/Image
+
+<svg class="tc-image-nk-editor-plain tc-image-button" width="22pt" height="22pt" viewBox="0 0 128 128"><g fill-rule="evenodd"><path d="M20 8h88a12 12 0 0 1 12 12v88a12 12 0 0 1-12 12H20a12 12 0 0 1-12-12V20A12 12 0 0 1 20 8zm2 14v84h84V22z"/><path d="M36 38h56v12H70v42H58V50H36z"/></g></svg>

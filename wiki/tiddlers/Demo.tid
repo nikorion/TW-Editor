@@ -1,0 +1,14 @@
+created: 20261224160000000
+creator: nikorion
+modified: 20261224160000000
+modifier: nikorion
+title: Demo
+type: text/vnd.tiddlywiki
+
+<<dev-lingo Demo/Intro>>
+
+<$list filter="[tag[Demo]sort[]]">
+<$button class="tc-btn-big-green"><$action-sendmessage $message="tm-edit-tiddler" $param=<<currentTiddler>>/><$text text=<<currentTiddler>>/></$button>
+</$list>
+
+<<dev-lingo Demo/Settings>>

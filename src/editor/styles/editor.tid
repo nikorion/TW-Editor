@@ -1,0 +1,144 @@
+title: $:/plugins/nikorion/editor/styles/editor
+tags: $:/tags/Stylesheet
+type: text/vnd.tiddlywiki
+
+\rules only html macrocallinline transcludeinline filteredtranscludeinline macrodef conditional
+/* Every colour comes from the palette of the wiki, through the keys of Vanilla, and always as a pair, text
+   and background: the plugin then reads well with any palette. The colours of the syntax are those of
+   GitHub Light and One Dark, or those of the theme when it gives some (setting followTheme).
+   Selectors start with "html .cm-editor": the base theme of CodeMirror scopes its rules with a generated
+   class (.ͼ1 .cm-panels…), one class and an element outweigh it. A theme that uses the same selectors
+   wins, since its sheets come after those of the plugins. */
+
+html .cm-editor {
+	border: 1px solid <<colour tiddler-editor-border>>;
+	color-scheme: {{{ [{$:/palette}get[color-scheme]else[light]] }}};
+}
+html .cm-editor.cm-focused {
+	outline: none;
+}
+/* The core puts "overflow: auto" on the box of the editor, which would cut the lists; the editor scrolls itself */
+.tc-tiddler-edit-frame .tc-edit-texteditor:has(> .cm-editor) {
+	overflow: visible !important;
+}
+.tc-tiddler-edit-frame .cm-editor .cm-content {
+	min-height: 40vh;
+}
+<%if [{$:/config/TextEditor/EditorHeight/Mode}match[fixed]] %>
+html .cm-editor {
+	min-height: {{$:/config/TextEditor/EditorHeight/Height}};
+}
+<%endif%>
+<%if [{$:/config/nikorion/editor/rightToLeft}match[yes]] %>
+html .cm-editor {
+	direction: rtl;
+}
+<%endif%>
+
+/* ---------- Text ---------- */
+
+html .cm-editor .cm-cursor,
+html .cm-editor .cm-dropCursor {
+	border-left: {{$:/config/nikorion/editor/cursorThickness}} solid currentColor;
+	border-radius: 4px;
+	/* a wrong height in an empty editor */
+	min-height: 20px;
+}
+/* The selected text keeps the colours of the syntax, whatever the palette gives to a selection */
+.cm-editor ::selection,
+.cm-content ::selection {
+	color: inherit !important;
+}
+html .cm-editor .cm-gutters {
+	border: none;
+	background-color: transparent;
+}
+html .cm-editor.cm-focused .cm-matchingBracket,
+html .cm-editor.cm-focused .cm-nonmatchingBracket {
+	outline: 1px solid currentColor;
+}
+html .cm-editor .cm-foldPlaceholder {
+	border: none;
+	background-color: transparent;
+	color: inherit;
+}
+/* What a search finds, as in the rest of the wiki; the current result stands out by its outline */
+html .cm-editor .cm-searchMatch,
+html .cm-editor .cm-searchMatch * {
+	background-color: <<colour highlight-background>>;
+	color: <<colour highlight-foreground>>;
+}
+html .cm-editor .cm-searchMatch-selected {
+	outline: 2px solid currentColor;
+}
+
+/* ---------- Search panel, number of words ---------- */
+
+html .cm-editor .cm-panels {
+	border-color: <<colour tiddler-editor-border>>;
+	background-color: <<colour tiddler-background>>;
+	color: <<colour foreground>>;
+}
+html .cm-editor .cm-button {
+	border: 1px solid <<colour tiddler-editor-border>>;
+	border-radius: 4px;
+	background-image: none;
+	background-color: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+html .cm-editor .cm-textfield {
+	border: 1px solid <<colour tiddler-editor-border>>;
+	border-radius: 4px;
+	background-color: <<colour tiddler-editor-background>>;
+	color: <<colour foreground>>;
+}
+html .cm-editor .cm-panels button[name="close"] {
+	color: inherit;
+	font-size: 25px;
+	cursor: pointer;
+}
+.nk-editor-status {
+	padding: 2px 8px;
+	font-size: 0.8rem;
+}
+
+/* ---------- Lists and pop-ups ----------
+   They stand next to the editor, in the same box, or inside it */
+
+html :is(.cm-editor, .tc-edit-texteditor) .cm-tooltip {
+	border: none;
+	border-radius: 4px;
+	outline: 1px solid <<colour dropdown-border>>;
+	outline-offset: -1px;
+	background-color: <<colour dropdown-background>>;
+	color: <<colour foreground>>;
+	z-index: 10001;
+}
+html :is(.cm-editor, .tc-edit-texteditor) .cm-tooltip.cm-tooltip-autocomplete > ul {
+	max-height: 15em;
+}
+/* The selected line in reverse: as readable as the text, with any palette */
+html :is(.cm-editor, .tc-edit-texteditor) .cm-tooltip-autocomplete ul li[aria-selected] {
+	background: <<colour foreground>>;
+	color: <<colour dropdown-background>>;
+}
+.cm-completionIcon {
+	opacity: 1 !important;
+}
+.cm-completionDetail {
+	font-style: normal !important;
+}
+/* Bold only: an underline would cut an emoji in two */
+.cm-completionMatchedText {
+	font-weight: bold;
+	text-decoration: none !important;
+}
+.cm-snippet-preview,
+.cm-image-preview {
+	overflow-y: auto;
+	max-height: 300px;
+}
+.cm-highlightTab {
+	opacity: 0.3;
+}

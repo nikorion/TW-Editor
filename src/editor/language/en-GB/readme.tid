@@ -1,0 +1,73 @@
+title: $:/plugins/nikorion/editor/language/en-GB/readme
+type: text/vnd.tiddlywiki
+
+This plugin replaces the text editor of TiddlyWiki with [[CodeMirror 6|https://codemirror.net]]: coloured syntax, completion, folding, several cursors and search. It works with any theme.
+
+!! Prose or code
+
+A WikiText tiddler opens in prose mode: the text looks as it will in the tiddler, and only macros, widgets and filters stay in the code font. The prose/code button of the editor toolbar switches the draft being edited. System tiddlers (`$:/`) always open in code mode.
+
+!! Completion
+
+Type one of these triggers, then press <kbd>Ctrl+Space</kbd> to open the list. A setting opens it as you type.
+
+|!Type |!To get |h
+|`[[` |a link to a tiddler |
+|`{{` |a tiddler to transclude |
+|`[img[` |an image |
+|`<<` |a macro |
+|`<$` |a widget, then its attributes and their values |
+|`#` |a tag for this tiddler |
+|`@field:` |a field for this tiddler |
+|`@type:` |the type of this tiddler |
+|`@t` |a template for this tiddler |
+|`/` |a snippet: a ready-made piece of text |
+|`@cmd:` |a command, such as full screen or settings |
+|`@help:` |the whole list of these triggers |
+
+The operators of a filter are completed inside the filter.
+
+Any tiddler tagged `$:/tags/TextEditor/Snippet` is a snippet, and any tiddler tagged `$:/tags/TextEditor/Templates` is a template.
+
+!! Help while writing WikiText
+
+* The `>` of an opening tag adds its closing tag, and an `<%if%>` gets its `<%endif%>`.
+* In a list, <kbd>Enter</kbd> adds an item. <kbd>Tab</kbd> and <kbd>Shift+Tab</kbd> change its level.
+* A heading folds its whole section.
+* A tag or a definition left open is underlined, and so is a misspelt filter operator.
+
+Each of these can be turned off in the settings: open the control panel, then the ''Editor'' tab.
+
+!! Keyboard shortcuts
+
+On a Mac, use Cmd in place of Ctrl.
+
+|!Keys |!Action |h
+|<kbd>Ctrl+Space</kbd> |open the completions |
+|<kbd>Tab</kbd> |accept the selected completion, else indent |
+|<kbd>Ctrl+J</kbd> <kbd>Ctrl+K</kbd> |next or previous completion |
+|<kbd>Ctrl+F</kbd> |search and replace |
+|<kbd>Alt+Shift+F</kbd> |full screen |
+|<kbd>Ctrl+S</kbd> |save the text without closing the editor |
+|<kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd> |undo, redo |
+|<kbd>Alt+Up</kbd> <kbd>Alt+Down</kbd> |move the line |
+|<kbd>Shift+Alt+Up</kbd> <kbd>Shift+Alt+Down</kbd> |copy the line |
+|<kbd>Shift+Ctrl+K</kbd> |delete the line |
+|<kbd>Ctrl+/</kbd> |comment or uncomment |
+|<kbd>Ctrl+Shift+[</kbd> <kbd>Ctrl+Shift+]</kbd> |fold or unfold |
+|<kbd>Ctrl+click</kbd> |add a cursor |
+
+The shortcuts of Vim are available in the settings.
+
+!! Another CodeMirror plugin?
+
+Do not install two CodeMirror editors in the same wiki: they would compete for the same tiddlers.
+
+!! Thanks
+
+This editor owes its existence to two people:
+
+* ''oeyoews'' wrote the [[TiddlyWiki CodeMirror 6 plugin|https://github.com/oeyoews/tiddlywiki-codemirror-6]] from which this one is built.
+* ''BurningTreeC'' (Simon Huber) wrote [[the first one|https://github.com/BurningTreeC/tiddlywiki-codemirror-6]], from which that of oeyoews was born, then [[a second one|https://github.com/BurningTreeC/tiddlywiki-codemirror-parser]], which inspired part of the help with WikiText.
+
+Thank you both. And thank you to Marijn Haverbeke for CodeMirror.

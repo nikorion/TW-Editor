@@ -1,0 +1,12 @@
+title: $:/plugins/nikorion/editor/language/en-GB/history
+type: text/vnd.tiddlywiki
+
+!! 0.1.0
+
+First version, built from [[TW-CodeMirror6|https://github.com/nikorion/TW-CodeMirror6]], the nikorion fork of the editor of oeyoews. What differs:
+
+* The whole interface is in English and in French: toolbar, completions, checks, search panel and settings.
+* The settings are sorted into four groups.
+* The toolbar works with several cursors without replacing any module of the core.
+* The colours come from the palette of the wiki, whichever it is.
+* The `ai` command, which called an online service, is gone.

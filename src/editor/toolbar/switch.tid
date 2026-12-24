@@ -1,0 +1,14 @@
+title: $:/plugins/nikorion/editor/toolbar/switch
+tags: $:/tags/EditorToolbar
+list-after: $:/plugins/nikorion/editor/toolbar/fullscreen
+icon: $:/plugins/nikorion/editor/icon
+caption: <<editor-lingo Toolbar/Switch/Caption>>
+description: <<editor-lingo Toolbar/Switch/Hint>>
+condition: [<targetTiddler>get[type]!is[blank]else[text/vnd.tiddlywiki]addprefix[$:/config/EditorTypeMappings/]get[text]match[nk-editor]] :else[<targetTiddler>get[type]!is[blank]else[text/vnd.tiddlywiki]addprefix[$:/config/EditorTypeMappings/]get[text]match[text]]
+custom-icon: yes
+
+\whitespace trim
+<$let mapping={{{ [function[nk-editor-type],<targetTiddler>addprefix[$:/config/EditorTypeMappings/]] }}}>
+<$transclude $tiddler={{{ [<mapping>get[text]match[nk-editor]then[$:/plugins/nikorion/editor/icon]else[$:/plugins/nikorion/editor/icons/plain]] }}}/>
+<$action-setfield $tiddler=<<mapping>> text={{{ [<mapping>get[text]match[nk-editor]then[text]else[nk-editor]] }}}/>
+</$let>

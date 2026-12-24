@@ -1,0 +1,4 @@
+title: $:/plugins/nikorion/editor/icons/code
+tags: $:/tags/Image
+
+<svg class="tc-image-nk-editor-code tc-image-button" width="22pt" height="22pt" viewBox="0 0 128 128"><g fill-rule="evenodd"><path d="M38 26l11 11-27 27 27 27-11 11L0 64z"/><path d="M90 26l38 38-38 38-11-11 27-27-27-27z"/><path d="M71 14l15 4-29 96-15-4z"/></g></svg>

@@ -1,0 +1,29 @@
+title: $:/plugins/nikorion/editor/language/en-GB/license
+type: text/vnd.tiddlywiki
+
+Distributed under the MIT License.
+
+* Copyright (c) 2026 GOYOT Nicolas (nikorion)
+* Copyright (c) 2024 oeyoews
+* Copyright (c) 2023 Simon Huber (BurningTreeC)
+
+<<<
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+<<<
+
+!! Third-party components
+
+The plugin includes these libraries, all under the MIT License:
+
+* [[CodeMirror 6 and Lezer|https://codemirror.net]]: Copyright (C) 2018-2021 by Marijn Haverbeke and others
+* [[codemirror-vim|https://github.com/replit/codemirror-vim]]: Copyright (C) 2018-2021 by Marijn Haverbeke and others
+* [[codemirror-indentation-markers|https://github.com/replit/codemirror-indentation-markers]]: Copyright (c) 2022 Replit
+* [[codemirror-theme-github|https://github.com/uiwjs/react-codemirror]], by uiw
+* codemirror-minimap by Replit, version of oeyoews
+* [[codemirror-extension-inline-suggestion|https://github.com/saminzadeh/codemirror-extension-inline-suggestion]]: Copyright (c) 2023 Shan Aminzadeh
+* [[rainbowbrackets|https://github.com/eriknewland/rainbowbrackets]], by eriknewland
+* [[@babel/runtime|https://babeljs.io]], by the Babel team

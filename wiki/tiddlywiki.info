@@ -1,0 +1,67 @@
+{
+  "description": "TW-Editor development wiki",
+  "plugins": [
+    "nikorion/editor",
+    "tiddlywiki/highlight",
+    "tiddlywiki/markdown",
+    "nikorion/detect-language",
+    "nikorion/dev-lingo"
+  ],
+  "themes": [
+    "tiddlywiki/vanilla"
+  ],
+  "languages": [
+    "fr-FR"
+  ],
+  "config": {
+    "retain-original-tiddler-path": true
+  },
+  "build": {
+    "plugin-json": [
+      "--output",
+      "dist",
+      "--render",
+      "$:/core/templates/exporters/JsonFile",
+      "TW-Editor-Plugin.json",
+      "text/plain",
+      "",
+      "exportFilter",
+      "[[$:/plugins/nikorion/editor]]"
+    ],
+    "demo": [
+      "--output",
+      "docs",
+      "--render",
+      "$:/core/templates/exporters/JsonFile",
+      "TW-Editor-Plugin.json",
+      "text/plain",
+      "",
+      "exportFilter",
+      "[[$:/plugins/nikorion/editor]]",
+      "--savetiddlers",
+      "[!is[system]] :filter[get[type]prefix[image/]] -[get[type]match[image/svg+xml]]",
+      "images",
+      "--setfield",
+      "[!is[system]] :filter[get[type]prefix[image/]] -[get[type]match[image/svg+xml]]",
+      "_canonical_uri",
+      "$:/core/templates/canonical-uri-external-image",
+      "text/plain",
+      "--setfield",
+      "[!is[system]] :filter[get[type]prefix[image/]] -[get[type]match[image/svg+xml]]",
+      "text",
+      "",
+      "text/plain",
+      "--rendertiddler",
+      "$:/core/save/offline-external-js",
+      "index.html",
+      "text/plain",
+      "",
+      "publishFilter",
+      "-[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]]",
+      "--render",
+      "$:/core/templates/tiddlywiki5.js",
+      "[[tiddlywikicore-]addsuffix<version>addsuffix[.js]]",
+      "text/plain"
+    ]
+  }
+}

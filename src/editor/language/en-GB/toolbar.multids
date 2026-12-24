@@ -1,0 +1,14 @@
+title: $:/plugins/nikorion/editor/language/en-GB/Toolbar/
+
+Undo/Caption: Undo
+Undo/Hint: Undo the last change
+Redo/Caption: Redo
+Redo/Hint: Redo the change that was undone
+Search/Caption: Search
+Search/Hint: Search and replace in the text
+Fullscreen/Caption: Full screen
+Fullscreen/Hint: Show the editor in the whole window, or put it back in its place
+Prose/Caption: Prose or code
+Prose/Hint: Switch this tiddler between prose (text font, larger headings) and code
+Switch/Caption: Plain editor or CodeMirror
+Switch/Hint: Switch between this editor and the plain one, for all tiddlers of this type

@@ -1,0 +1,47 @@
+title: $:/plugins/nikorion/editor/styles/fullscreen
+tags: $:/tags/Stylesheet
+type: text/vnd.tiddlywiki
+
+\rules only html macrocallinline transcludeinline filteredtranscludeinline macrodef conditional
+/* The editor of a draft in the whole window: the state is $:/state/nikorion/editor/fullscreen/<draft> */
+<$list filter="[all[tiddlers]prefix[$:/state/nikorion/editor/fullscreen/]] :filter[get[text]match[yes]] :map[removeprefix[$:/state/nikorion/editor/fullscreen/]] :filter[is[tiddler]] +[limit[1]]" variable="draft">
+<$let title={{{ [<draft>escapecss[]] }}} frame=`.tc-tiddler-edit-frame[data-tiddler-title="$(title)$"]`>
+body {
+	overflow: hidden;
+}
+<$text text=<<frame>>/> {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 999;
+	overflow: hidden;
+}
+<$text text=<<frame>>/> .tc-dropzone-editor {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 1000;
+	overflow-y: auto;
+	background-color: <<colour tiddler-background>>;
+}
+/* The editor takes the room that the toolbar leaves, and scrolls itself */
+<$text text=<<frame>>/> .tc-dropzone-editor > div {
+	height: 100%;
+}
+<$text text=<<frame>>/> .tc-dropzone-editor .tc-tiddler-editor {
+	height: 100%;
+	grid-template-rows: auto minmax(0, 1fr);
+}
+<$text text=<<frame>>/> .tc-dropzone-editor .tc-edit-texteditor,
+<$text text=<<frame>>/> .tc-dropzone-editor .cm-editor {
+	box-sizing: border-box;
+	height: 100%;
+}
+<$text text=<<frame>>/> .tc-dropzone-editor .tc-tiddler-preview-preview {
+	box-sizing: border-box;
+	overflow-y: auto;
+}
+</$let>
+</$list>

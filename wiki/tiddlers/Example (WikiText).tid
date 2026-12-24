@@ -1,0 +1,27 @@
+created: 20261224160000000
+creator: nikorion
+modified: 20261224160000000
+modifier: nikorion
+tags: Demo
+title: Example (WikiText)
+type: text/vnd.tiddlywiki
+
+\procedure greet(name:"you")
+Hello ''<<name>>''
+\end greet
+
+! A heading with //emphasis//
+
+* a link to [[a tiddler|Demo]] and a field: {{!!title}}
+* a list: {{{ [tag[Demo]sort[title]limit[5]] }}}
+** with a second level
+
+<%if [<currentTiddler>tag[Demo]] %>
+<<greet "Ada">>
+<%endif%>
+
+H,,2,,O and x^^2^^, `inline code`, --struck-- text.
+
+```js
+const answer = 42; // a comment
+```

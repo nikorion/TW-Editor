@@ -1,0 +1,12 @@
+title: $:/plugins/nikorion/editor/toolbar/fullscreen
+tags: $:/tags/EditorToolbar
+list-after: $:/plugins/nikorion/editor/toolbar/prose
+icon: $:/core/images/full-screen-button
+caption: <<editor-lingo Toolbar/Fullscreen/Caption>>
+description: <<editor-lingo Toolbar/Fullscreen/Hint>>
+condition: [function[nk-editor-active],<targetTiddler>]
+shortcuts: ((nk-editor-fullscreen))
+
+<$let state={{{ [[$:/state/nikorion/editor/fullscreen/]addsuffix<targetTiddler>] }}}>
+<$action-setfield $tiddler=<<state>> text={{{ [<state>get[text]match[yes]then[no]else[yes]] }}}/>
+</$let>

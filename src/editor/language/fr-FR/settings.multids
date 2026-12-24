@@ -1,0 +1,110 @@
+title: $:/plugins/nikorion/editor/language/fr-FR/Settings/
+
+followTheme/Caption: Suivre le thème de TiddlyWiki
+followTheme/Hint: Choisit ce qui colore l’éditeur. Oui : le thème de TiddlyWiki seul, par les classes `tok-*` ; One Dark et GitHub Light ne sont pas chargés. Automatique : de même, mais seulement si le thème définit la variable CSS `--codemirror-6-tok-colours`. Non : jamais le thème.
+oneDark/Caption: Thème One Dark
+oneDark/Hint: Colore l’éditeur avec le thème One Dark en mode sombre.
+fontFamily/Caption: Police
+fontFamily/Hint: Police de l’éditeur. Vide : celle du thème.
+fontSize/Caption: Taille du texte
+fontSize/Hint: Taille du texte de l’éditeur, avec son unité : `16px`.
+placeholder/Caption: Texte d’attente
+placeholder/Hint: Texte affiché dans un éditeur vide. Vide : celui du plugin, dans la langue du wiki.
+cursorThickness/Caption: Épaisseur du curseur
+cursorThickness/Hint: Épaisseur du curseur, avec son unité : `1px`.
+cursorBlinkRate/Caption: Clignotement du curseur
+cursorBlinkRate/Hint: Durée d’un clignotement, en millisecondes. 0 : le curseur ne clignote pas.
+highlightActiveLine/Caption: Ligne du curseur
+highlightActiveLine/Hint: Met en évidence la ligne du curseur.
+bracketMatching/Caption: Parenthèses associées
+bracketMatching/Hint: Met en évidence la parenthèse qui va avec celle du curseur.
+lineWrapping/Caption: Retour à la ligne automatique
+lineWrapping/Hint: Coupe les lignes trop longues. À laisser activé de préférence.
+rightToLeft/Caption: Écriture de droite à gauche
+rightToLeft/Hint: Écrit le texte de droite à gauche.
+lineNumbers/Caption: Numéros de ligne
+lineNumbers/Hint: Affiche les numéros de ligne.
+foldGutter/Caption: Flèches de pliage
+foldGutter/Hint: Affiche, à côté des numéros de ligne, les flèches qui plient le texte. Les numéros de ligne doivent être affichés.
+wordCount/Caption: Nombre de mots
+wordCount/Hint: Affiche le nombre de mots et de caractères sous l’éditeur.
+minimap/Caption: Carte du texte
+minimap/Hint: Affiche à droite une vue réduite du texte, pour s’y déplacer.
+minimapAutoHide/Caption: Masquer la carte du texte
+minimapAutoHide/Hint: Affiche la carte du texte seulement au survol.
+whitespace/Caption: Espaces visibles
+whitespace/Hint: Marque les espaces et les tabulations.
+highlightTrailingWhitespace/Caption: Espaces en fin de ligne
+highlightTrailingWhitespace/Hint: Met en évidence les espaces oubliés en fin de ligne.
+highlightNewLine/Caption: Fins de ligne visibles
+highlightNewLine/Hint: Affiche le signe ↵ à la fin des lignes.
+editorMode/Caption: Mode par défaut du WikiText
+editorMode/Hint: Prose : police du texte et titres plus grands ; les macros, les widgets et les filtres gardent la police du code. Code : tout dans la police du code. Un bouton de la barre d’outils change le mode du tiddler modifié. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code.
+wikitextMode/Caption: Couleurs du WikiText
+wikitextMode/Hint: Colore le WikiText dans l’éditeur. Le mode prose, la fermeture des balises et la vérification du WikiText en dépendent.
+autoCloseTags/Caption: Fermer les balises
+autoCloseTags/Hint: En WikiText, ajoute la balise fermante après une balise ouvrante, et `<%endif%>` après `<%if%>`.
+listEditing/Caption: Saisie des listes
+listEditing/Hint: Dans une liste en WikiText, Entrée continue la liste, Tab et Maj+Tab changent le niveau, et Retour arrière remonte d’un niveau.
+wikitextLint/Caption: Vérification du WikiText
+wikitextLint/Hint: Signale une balise, un `<%if%>` ou une définition non fermés, un `$paramètre$` dans une `\procedure` et un opérateur de filtre mal écrit.
+foldByIndent/Caption: Pliage selon le retrait
+foldByIndent/Hint: Plie aussi les blocs de WikiText selon leur retrait.
+linkPreview/Caption: Aperçu des liens
+linkPreview/Hint: Affiche un aperçu au survol d’un lien.
+linkIcons/Caption: Icônes après les liens
+linkIcons/Hint: Ajoute une icône qui ouvre le lien : clic pour une adresse web, double-clic pour un tiddler, <kbd>Ctrl+clic</kbd> pour une image.
+tiddlerLinkIcon/Caption: Icône des liens vers un tiddler
+tiddlerLinkIcon/Hint: Icône ajoutée après un lien vers un tiddler, si « Icônes après les liens » est activé.
+taskCheckbox/Caption: Cases à cocher
+taskCheckbox/Hint: En Markdown, affiche une vraie case à cocher pour les tâches.
+activateOnTyping/Caption: Complétion pendant la frappe
+activateOnTyping/Hint: Affiche les propositions pendant la frappe. Si ce réglage est désactivé, appuyez sur <kbd>Ctrl+Espace</kbd> pour les afficher.
+minLength/Caption: Nombre de caractères avant la complétion
+minLength/Hint: Nombre de caractères à taper avant de voir les propositions. 1 : dès le premier. À ne pas changer de préférence.
+selectOnOpen/Caption: Première proposition sélectionnée
+selectOnOpen/Hint: Sélectionne la première proposition dès l’ouverture de la liste.
+closeOnBlur/Caption: Fermer hors de l’éditeur
+closeOnBlur/Hint: Ferme la liste des propositions quand le curseur quitte l’éditeur.
+maxRenderedOptions/Caption: Nombre de propositions
+maxRenderedOptions/Hint: Nombre maximal de propositions affichées.
+autocompleteIcons/Caption: Icônes des propositions
+autocompleteIcons/Hint: Affiche une icône devant chaque proposition.
+inlineSuggestion/Caption: Proposition dans le texte (expérimental)
+inlineSuggestion/Hint: Affiche la suite proposée en gris, après le curseur.
+tiddlerPreview/Caption: Aperçu des tiddlers
+tiddlerPreview/Hint: Affiche un aperçu du tiddler sélectionné dans la liste des propositions.
+systemTiddlerCompletion/Caption: Complétion des tiddlers système
+systemTiddlerCompletion/Hint: Propose aussi les titres des tiddlers système.
+wordCompletion/Caption: Complétion des mots du texte
+wordCompletion/Hint: Propose les mots déjà présents dans le texte.
+widgetAttributeCompletion/Caption: Complétion des attributs
+widgetAttributeCompletion/Hint: Propose les attributs d’un widget dans sa balise ouvrante. Ils sont lus dans le code du widget ou dans les paramètres d’un `\widget`.
+attributeValueCompletion/Caption: Complétion des valeurs
+attributeValueCompletion/Hint: Propose la valeur d’un attribut entre ses guillemets : titres de tiddlers, champs, variables, messages, classes CSS et valeurs trouvées dans le code du widget.
+filterOperatorCompletion/Caption: Complétion des filtres
+filterOperatorCompletion/Hint: Propose les opérateurs d’un filtre, et les fonctions dont le nom contient un point.
+snippetTrigger/Caption: Caractère des extraits
+snippetTrigger/Hint: Caractère qui ouvre la liste des extraits de texte. Il doit différer des autres déclencheurs.
+snippetPreview/Caption: Aperçu des extraits
+snippetPreview/Hint: Affiche un aperçu de l’extrait de texte sélectionné dans la liste.
+snippetSource/Caption: Origine des extraits
+snippetSource/Hint: Affiche le titre de l’extrait sous son aperçu.
+keymap/Caption: Raccourcis clavier
+keymap/Hint: Raccourcis habituels, ou ceux de Vim.
+vimJK/Caption: Vim : quitter l’insertion avec jk
+vimJK/Hint: En mode Vim, taper jk quitte le mode insertion.
+insertModeFirst/Caption: Vim : commencer en insertion
+insertModeFirst/Hint: En mode Vim, un nouveau tiddler s’ouvre en mode insertion.
+indentWithTab/Caption: Retrait avec Tab
+indentWithTab/Hint: La touche Tab ajoute un retrait. Si ce réglage est désactivé, elle fait sortir de l’éditeur.
+indentType/Caption: Type de retrait
+indentType/Hint: Retrait fait d’une tabulation ou d’espaces.
+indentSize/Caption: Largeur du retrait
+indentSize/Hint: Largeur d’un retrait, en nombre d’espaces.
+closeBrackets/Caption: Fermer les parenthèses
+closeBrackets/Hint: Ajoute la parenthèse, le crochet, l’accolade ou le guillemet fermant.
+searchPosition/Caption: Place de la recherche
+searchPosition/Hint: En haut ou en bas de l’éditeur.
+typingSound/Caption: Son de frappe
+typingSound/Hint: Joue un son court à chaque frappe. Désactivé par défaut.

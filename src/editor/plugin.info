@@ -1,0 +1,13 @@
+{
+  "title": "$:/plugins/nikorion/editor",
+  "name": "Editor",
+  "description": "CodeMirror 6 editor: coloured WikiText, prose mode, completion, checks",
+  "author": "nikorion",
+  "source": "https://github.com/nikorion/TW-Editor",
+  "list": "readme license history",
+  "version": "0.1.0",
+  "stability": "STABILITY_1_EXPERIMENTAL",
+  "core-version": ">=5.4.0",
+  "type": "application/json",
+  "plugin-type": "plugin"
+}

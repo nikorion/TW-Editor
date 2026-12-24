@@ -1,0 +1,8 @@
+title: $:/plugins/nikorion/editor/language/en-GB/
+
+Name: Editor
+Placeholder: ✨ Write something, or not! ✒️ ...
+WordCount: {words} words ({characters} characters)
+Saved: saved
+Notify/Saved: Text saved
+Notify/Copied: Text copied

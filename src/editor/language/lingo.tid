@@ -1,0 +1,17 @@
+title: $:/plugins/nikorion/editor/language/lingo
+tags: $:/tags/Global
+
+<!-- The text, as WikiText, for the body of a tiddler -->
+\procedure editor-lingo(title)
+\whitespace trim
+<$let _lang={{{ [[$:/language]get[text]get[name]else[en-GB]] }}}>
+<$transclude $tiddler={{{ [[$:/plugins/nikorion/editor/language/]addsuffix<_lang>addsuffix[/]addsuffix<title>] }}}>
+<$transclude $tiddler={{{ [[$:/plugins/nikorion/editor/language/en-GB/]addsuffix<title>] }}}/>
+</$transclude>
+</$let>
+\end
+
+<!-- The text as it is written, for an attribute or a filter: a procedure would give its own code there -->
+\function editor-lingo-text(title)
+[[$:/language]get[text]get[name]else[en-GB]addprefix[$:/plugins/nikorion/editor/language/]addsuffix[/]addsuffix<title>get[text]] :else[[$:/plugins/nikorion/editor/language/en-GB/]addsuffix<title>get[text]] :else[<title>]
+\end

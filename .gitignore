@@ -1,0 +1,13 @@
+node_modules/
+dist/
+wiki/tiddlers/$__StoryList*
+wiki/tiddlers/$__HistoryList*
+wiki/tiddlers/$__Import.tid
+.DS_Store
+Thumbs.db
+
+# Notes Claude locales (perso, non versionnées)
+CLAUDE.local.md
+
+# Demo wiki, built and published by CI (never committed)
+docs/

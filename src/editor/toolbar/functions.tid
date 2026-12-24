@@ -1,0 +1,10 @@
+title: $:/plugins/nikorion/editor/toolbar/functions
+tags: $:/tags/Global
+
+<!-- The type of a tiddler, as the editor reads it -->
+\function nk-editor-type(title) [<title>get[type]!is[blank]else[text/vnd.tiddlywiki]]
+<!-- Not empty when this plugin edits the tiddler, not the plain editor -->
+\function nk-editor-active(title) [function[nk-editor-type],<title>addprefix[$:/config/EditorTypeMappings/]get[text]match[nk-editor]]
+<!-- The mode of a draft, as editorMode() of engine/extensions/proseMode.js finds it: the one chosen with the
+     button, else code for a system tiddler, else the setting -->
+\function nk-editor-mode(title) [[$:/temp/nikorion/editor/mode/]addsuffix<title>get[text]] :else[<title>get[draft.title]prefix[$:/]then[code]] :else[{$:/config/nikorion/editor/editorMode}!is[blank]else[prose]]

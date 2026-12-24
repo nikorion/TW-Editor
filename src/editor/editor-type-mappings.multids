@@ -1,0 +1,14 @@
+title: $:/config/EditorTypeMappings/
+
+application/javascript: nk-editor
+application/json: nk-editor
+application/x-tiddler-dictionary: nk-editor
+image/svg+xml: nk-editor
+text/css: nk-editor
+text/html: nk-editor
+text/markdown: nk-editor
+text/plain: nk-editor
+text/vnd.tiddlywiki: nk-editor
+text/vnd.tiddlywiki.mermaid: nk-editor
+text/x-markdown: nk-editor
+text/x-tiddlywiki: nk-editor

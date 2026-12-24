@@ -1,0 +1,33 @@
+title: $:/plugins/nikorion/editor/language/fr-FR/Completion/
+
+Links/Name: Liens
+Links/Hint: Un lien vers un tiddler
+Transclusions/Name: Transclusions
+Transclusions/Hint: Un tiddler affiché dans celui-ci
+Images/Name: Images
+Images/Hint: Une image du wiki
+Macros/Name: Macros
+Macros/Hint: Un appel de macro JavaScript
+Widgets/Name: Widgets
+Widgets/Hint: Un widget et sa fermeture
+CodeBlocks/Name: Blocs de code
+CodeBlocks/Hint: Un bloc de code avec son langage
+Tags/Name: Tags
+Tags/Hint: Ajouter un tag à ce tiddler
+Fields/Name: Champs
+Fields/Hint: Choisir un champ de ce tiddler, puis taper sa valeur
+Types/Name: Types
+Types/Hint: Changer le type de ce tiddler
+Templates/Name: Modèles
+Templates/Hint: Remplacer ce tiddler par un modèle
+Snippets/Name: Extraits
+Snippets/Hint: Un morceau de texte prêt à l’emploi
+Commands/Name: Commandes
+Commands/Hint: Lancer une commande de l’éditeur
+Help/Name: Aide
+Help/Hint: La liste des déclencheurs
+SetField: Donner au champ {field} la valeur {value}
+NoParameters: Aucun paramètre
+NoTemplate: Aucun modèle : créer le premier
+Operator: opérateur
+Function: fonction
