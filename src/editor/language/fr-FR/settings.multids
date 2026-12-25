@@ -48,6 +48,8 @@ listEditing/Caption: Saisie des listes
 listEditing/Hint: Dans une liste en WikiText, Entrée continue la liste, Tab et Maj+Tab changent le niveau, et Retour arrière remonte d’un niveau.
 wikitextLint/Caption: Vérification du WikiText
 wikitextLint/Hint: Signale une balise, un `<%if%>` ou une définition non fermés, un `$paramètre$` dans une `\procedure` et un opérateur de filtre mal écrit.
+spellcheck/Caption: Correcteur orthographique
+spellcheck/Hint: Laisse le navigateur et ses extensions souligner les fautes dans le texte d’une note, en WikiText, en Markdown ou en texte brut. Les macros, les widgets, les filtres et le code ne sont pas vérifiés, ni les tiddlers système (`$:/`).
 foldByIndent/Caption: Repli selon le retrait
 foldByIndent/Hint: Replie aussi les blocs de WikiText selon leur retrait.
 linkPreview/Caption: Prévisualisation des liens

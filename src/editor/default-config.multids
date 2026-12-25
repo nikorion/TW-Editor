@@ -24,6 +24,7 @@ wikitextMode: yes
 autoCloseTags: yes
 listEditing: yes
 wikitextLint: yes
+spellcheck: yes
 foldByIndent: no
 linkPreview: no
 linkIcons: no

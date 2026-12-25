@@ -35,6 +35,7 @@ Any tiddler tagged `$:/tags/TextEditor/Snippet` is a snippet, and any tiddler ta
 * In a list, <kbd>Enter</kbd> adds an item. <kbd>Tab</kbd> and <kbd>Shift+Tab</kbd> change its level.
 * A heading folds its whole section.
 * A tag or a definition left open is underlined, and so is a misspelt filter operator.
+* The spell checker of the browser underlines the mistakes in the text, but leaves out macros, widgets and code.
 
 Each of these can be turned off in the settings: open the control panel, ''Settings'' tab, then ''Editor''.
 

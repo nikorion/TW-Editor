@@ -16,6 +16,7 @@ import { markdownCheckboxPlugin } from "./extensions/checkTODO.js";
 import { proseMode } from "./extensions/proseMode.js";
 import { wikitextEditing } from "./extensions/wikitextEditing.js";
 import { wikitextLint } from "./extensions/wikitextLint.js";
+import { spellcheck } from "./extensions/spellcheck.js";
 import widgetAttributes from "./completions/widgetAttributes.js";
 import filterOperators from "./completions/filterOperators.js";
 import attributeValues from "./completions/attributeValues.js";
@@ -30,6 +31,8 @@ const dynamicmode = (mode = modes.tiddlywiki, cme, widget, self) => {
   };
 
   // NOTE: the languages of language-data would highlight all markdown code, but add 1 MB to the plugin: only the usual ones are here
+
+  conf.spellcheck() && cme.push(spellcheck(mode, widget));
 
   switch (mode) {
     case modes.tiddlywiki:

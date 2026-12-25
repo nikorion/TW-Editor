@@ -18,7 +18,7 @@ const MODE_CONFIG = "$:/config/nikorion/editor/editorMode";
 // Constructs of the WikiText tree (engine/wikitext) that are code inside the
 // prose. Tag is the opening or closing tag of an element or widget and the
 // <%…%> of a condition, not the text between them.
-const CODE_NODES = new Set([
+export const CODE_NODES = new Set([
   "Tag",
   "MacroCall",
   "Transclusion",

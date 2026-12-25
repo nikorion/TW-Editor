@@ -35,6 +35,7 @@ Tout tiddler qui porte le tag `$:/tags/TextEditor/Snippet` est un fragment, et t
 * Dans une liste, <kbd>Entrée</kbd> ajoute un élément. <kbd>Tab</kbd> et <kbd>Maj+Tab</kbd> changent son niveau.
 * Un en-tête replie toute sa section.
 * Une balise ou une définition laissée ouverte est soulignée, tout comme un opérateur de filtre mal écrit.
+* Le correcteur du navigateur souligne les fautes du texte, sans vérifier les macros, les widgets ni le code.
 
 Chacune de ces aides se désactive dans les réglages : ouvrez le panneau de contrôle, onglet ''Paramétrage'', puis ''Éditeur''.
 

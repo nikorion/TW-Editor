@@ -1,6 +1,10 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.2.0 (2026-12-25)
+
+* The spell checker of the browser works in the text of a note, and so can its extensions. A setting turns it off.
+
 !! 0.1.0
 
 First version, built from [[TW-CodeMirror6|https://github.com/nikorion/TW-CodeMirror6]], the nikorion fork of the editor of oeyoews. What differs:

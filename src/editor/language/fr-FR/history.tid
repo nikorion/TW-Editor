@@ -1,6 +1,10 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.2.0 (2026-12-25)
+
+* Le correcteur orthographique du navigateur fonctionne dans le texte d’une note, et ses extensions le peuvent aussi. Un réglage le désactive.
+
 !! 0.1.0
 
 Première version, construite à partir de [[TW-CodeMirror6|https://github.com/nikorion/TW-CodeMirror6]], le fork nikorion de l’éditeur d’oeyoews. Ce qui change :

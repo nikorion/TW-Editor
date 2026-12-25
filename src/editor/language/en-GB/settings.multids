@@ -48,6 +48,8 @@ listEditing/Caption: List editing
 listEditing/Hint: In WikiText lists: Enter continues the list, Tab and Shift-Tab change the level, Backspace goes up one level.
 wikitextLint/Caption: WikiText checks
 wikitextLint/Hint: Mark a tag, an `<%if%>` or a definition left open, a `$parameter$` in a `\procedure`, and a misspelt filter operator.
+spellcheck/Caption: Spell checking
+spellcheck/Hint: Let the browser and its extensions underline the mistakes in the text of a note, in WikiText, Markdown or plain text. Macros, widgets, filters and code are left out, and so are system tiddlers (`$:/`).
 foldByIndent/Caption: Fold by indent
 foldByIndent/Hint: Also fold blocks of WikiText by their indent.
 linkPreview/Caption: Link preview
