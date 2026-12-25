@@ -1,0 +1,5 @@
+/* A colour and a unit */
+.example:hover {
+	color: #336699;
+	margin: 1.5em auto;
+}
