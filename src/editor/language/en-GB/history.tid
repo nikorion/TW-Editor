@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.2.1 (2026-12-26)
+
+* In filters, multi-valued variables, `(name)`, and the `=>` prefix have their colours, and completion works after them.
+* A `tw-filter` code block, for a filter on its own, is coloured.
+
 !! 0.2.0 (2026-12-25)
 
 * The spell checker of the browser works in the text of a note, and so can its extensions. A setting turns it off.

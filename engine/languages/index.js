@@ -1,5 +1,5 @@
 import { StreamLanguage } from "@codemirror/language";
-import { tiddlywikiLanguage } from "../wikitext/index.js";
+import { tiddlywikiFilterLanguage, tiddlywikiLanguage } from "../wikitext/index.js";
 import { htmlLanguage } from "@codemirror/lang-html";
 import { jsonLanguage } from "@codemirror/lang-json";
 import { cssLanguage } from "@codemirror/lang-css";
@@ -58,6 +58,9 @@ export function codeLanguage(info) {
     case "text/vnd.tiddlywiki":
     case "text/x-tiddlywiki":
       return tiddlywikiLanguage;
+    case "tw-filter":
+    case "filter":
+      return tiddlywikiFilterLanguage;
     case "powershell":
     case "pwsh":
     case "ps":

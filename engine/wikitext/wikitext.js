@@ -960,8 +960,11 @@ class Builder {
       while (i < end) {
         i = this.skipSpace(i, end);
         if (i >= end) break;
-        // Run prefix: + - ~ = or :name:suffix
-        if ("+-~=".includes(text[i]) && i + 1 < end && !/\s/.test(text[i + 1])) {
+        // Run prefix: + - ~ = => or :name:suffix
+        if (text.startsWith("=>", i) && i + 2 < end && !/\s/.test(text[i + 2])) {
+          this.leaf(T.FilterRunPrefix, i, i + 2);
+          i += 2;
+        } else if ("+-~=".includes(text[i]) && i + 1 < end && !/\s/.test(text[i + 1])) {
           this.leaf(T.FilterRunPrefix, i, i + 1);
           i++;
         } else if (text[i] === ":") {
@@ -1002,7 +1005,7 @@ class Builder {
     });
   }
 
-  // [!operator:suffix[param]<variable>{text reference}/regexp/(flags)…]
+  // [!operator:suffix[param]<variable>(multi-valued variable){text reference}/regexp/(flags)…]
   filterSteps(from, end) {
     const text = this.text;
     this.leaf(T.Mark, from, from + 1);
@@ -1012,7 +1015,7 @@ class Builder {
         this.leaf(T.Mark, i, i + 1);
         return i + 1;
       }
-      const op = /!?[^\s\[\]{<\/]*/y;
+      const op = /!?[^\s\[\]{<(\/]*/y;
       op.lastIndex = i;
       const name = op.exec(text)[0];
       if (name) this.leaf(T.FilterOperator, i, i + name.length);
@@ -1022,7 +1025,7 @@ class Builder {
       let operand = true;
       while (operand && i < end) {
         const c = text[i];
-        const closing = c === "[" ? "]" : c === "{" ? "}" : c === "<" ? ">" : "";
+        const closing = c === "[" ? "]" : c === "{" ? "}" : c === "<" ? ">" : c === "(" ? ")" : "";
         if (closing) {
           const close = text.indexOf(closing, i + 1);
           const stop = close < 0 || close >= end ? end : close;
@@ -1222,15 +1225,29 @@ export function wikitextTree(text, stylesheet = false, nodeSet = wikitextNodeSet
   });
 }
 
+// The same for a filter on its own, without the WikiText that holds one: a ```tw-filter block, here and
+// in TW-Highlight-Languages
+export function filterTree(text, nodeSet = wikitextNodeSet) {
+  const builder = new Builder(text, false);
+  builder.filter(0, text.length);
+  return Tree.build({
+    buffer: builder.buffer,
+    nodeSet,
+    topID: T.Document,
+    length: text.length,
+  });
+}
+
 class WholeParse {
   parsedPos;
   stoppedAt = null;
   from;
   to;
 
-  constructor(input, ranges, stylesheet) {
+  // build: the tree of a text
+  constructor(input, ranges, build) {
     this.input = input;
-    this.stylesheet = stylesheet;
+    this.build = build;
     this.from = ranges[0].from;
     this.to = ranges[ranges.length - 1].to;
     this.parsedPos = this.from;
@@ -1238,7 +1255,7 @@ class WholeParse {
 
   advance() {
     const text = this.input.read(this.from, this.to);
-    const tree = wikitextTree(text, this.stylesheet, editorNodeSet);
+    const tree = this.build(text);
     this.parsedPos = this.to;
     return tree;
   }
@@ -1291,9 +1308,22 @@ export class WikitextParser extends Parser {
   }
 
   createParse(input, fragments, ranges) {
-    const parse = new WholeParse(input, ranges, !!this.config.stylesheet);
+    const parse = new WholeParse(input, ranges, (text) =>
+      wikitextTree(text, !!this.config.stylesheet, editorNodeSet),
+    );
     return this.wrapper ? this.wrapper(parse, input, fragments, ranges) : parse;
   }
+}
+
+class FilterParser extends Parser {
+  createParse(input, fragments, ranges) {
+    return new WholeParse(input, ranges, (text) => filterTree(text, editorNodeSet));
+  }
+}
+
+// A filter on its own
+export function filterLanguage() {
+  return new Language(wikitextData, new FilterParser(), [], "tw-filter");
 }
 
 // The WikiText language, with the nested languages and options of config

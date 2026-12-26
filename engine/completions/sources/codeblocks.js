@@ -3,6 +3,7 @@ import { snippetCompletion } from "@codemirror/autocomplete";
 const trigger = "```";
 const LANGUAGES = [
   "tiddlywiki",
+  "tw-filter",
   "javascript",
   "css",
   "html",

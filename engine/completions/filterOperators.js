@@ -30,7 +30,7 @@ function filterStart(state, pos) {
 // Where the operator name being typed at the end of a filter starts, if the
 // end is in the operator place of a step
 function operatorStart(f) {
-  const closers = { "[": "]", "{": "}", "<": ">" };
+  const closers = { "[": "]", "{": "}", "<": ">", "(": ")" };
   let i = 0;
   let inRun = false;
   let start = -1;

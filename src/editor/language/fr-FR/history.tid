@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.2.1 (2026-12-26)
+
+* Dans les filtres, les variables à valeurs multiples, `(nom)`, et le préfixe `=>` ont leurs couleurs, et la complétion fonctionne à leur suite.
+* Un bloc de code `tw-filter`, pour un filtre seul, est coloré.
+
 !! 0.2.0 (2026-12-25)
 
 * Le correcteur orthographique du navigateur fonctionne dans le texte d’une note, et ses extensions le peuvent aussi. Un réglage le désactive.
