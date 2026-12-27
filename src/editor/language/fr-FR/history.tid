@@ -1,6 +1,10 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.3.0 (2026-12-27)
+
+* La frappe reste fluide même avec beaucoup de tiddlers ouverts : dans tous les champs de texte, le reste de la page attend une pause dans la frappe pour se rafraîchir, comme il le faisait déjà pour les brouillons. Un réglage le désactive.
+
 !! 0.2.2 (2026-12-27)
 
 * Un champ modifié depuis un autre endroit, alors que le curseur se trouvait au-delà de la fin du nouveau texte, affiche désormais ce texte. L’éditeur gardait l’ancien, et la touche suivante le réécrivait dans le tiddler.

@@ -39,6 +39,10 @@ Tout tiddler qui porte le tag `$:/tags/TextEditor/Snippet` est un fragment, et t
 
 Chacune de ces aides se désactive dans les réglages : ouvrez le panneau de contrôle, onglet ''Paramétrage'', puis ''Éditeur''.
 
+!! Frappe fluide
+
+Dans tous les champs de texte du wiki, réglages et tableaux compris, le texte est enregistré à chaque touche, mais le reste de la page attend une pause dans la frappe pour se rafraîchir. Une recherche ou une liste de suggestions suit toujours chaque touche. Un réglage désactive cette attente, et `$:/config/Drafts/TypingTimeout` contient la durée de la pause, en millisecondes.
+
 !! Raccourcis clavier
 
 Sur Mac, utilisez Cmd à la place de Ctrl.

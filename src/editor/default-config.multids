@@ -54,4 +54,5 @@ indentType: tab
 indentSize: 2
 closeBrackets: no
 searchPosition: top
+typingPause: yes
 typingSound: no

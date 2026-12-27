@@ -67,7 +67,7 @@ CodeMirror comes as dozens of npm packages, and TiddlyWiki cannot load them one 
 2. Add its name to a group in `src/editor/settings/groups.multids`.
 3. If it is not a switch, say so in `src/editor/settings/controls.multids`: `text`, or the list of its choices.
 4. Write its `Caption` and its `Hint` in `settings.multids`, in each language.
-5. Read it in `engine/` with `conf.<name>()`.
+5. Read it in `engine/` with `conf.<name>()`. `typingPause` is the exception: `src/editor/modules/typing-pause.js` reads it, for it acts on all the text fields of the wiki.
 
 ### Adding a language
 

@@ -108,5 +108,7 @@ closeBrackets/Caption: Close brackets
 closeBrackets/Hint: Add the closing bracket or quotation mark.
 searchPosition/Caption: Place of the search panel
 searchPosition/Hint: At the top or at the bottom of the editor.
+typingPause/Caption: Refresh when typing pauses
+typingPause/Hint: In every text field, the rest of the page waits for a pause in the typing before it refreshes, so that typing stays smooth with many tiddlers open. Searches and suggestions still follow each key. The length of the pause is in [[$:/config/Drafts/TypingTimeout]], in milliseconds.
 typingSound/Caption: Typing sound
 typingSound/Hint: Play a short synthesized tone while typing. Off by default.

@@ -1,6 +1,10 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.3.0 (2026-12-27)
+
+* Typing stays smooth with many tiddlers open: in every text field, the rest of the page waits for a pause in the typing before it refreshes, as it already did for drafts. A setting turns it off.
+
 !! 0.2.2 (2026-12-27)
 
 * A field changed from elsewhere while the cursor was further than the end of the new text now shows that text. The editor kept the old one, and the next key typed wrote it back into the tiddler.

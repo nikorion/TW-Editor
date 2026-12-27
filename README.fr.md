@@ -67,7 +67,7 @@ CodeMirror est livré en dizaines de paquets npm, que TiddlyWiki ne peut pas cha
 2. Ajoutez son nom à un groupe de `src/editor/settings/groups.multids`.
 3. Si ce n’est pas un interrupteur, indiquez-le dans `src/editor/settings/controls.multids` : `text`, ou la liste de ses choix.
 4. Écrivez ses textes `Caption` et `Hint` dans `settings.multids`, pour chaque langue.
-5. Lisez-le dans `engine/` avec `conf.<nom>()`.
+5. Lisez-le dans `engine/` avec `conf.<nom>()`. `typingPause` fait exception : `src/editor/modules/typing-pause.js` le lit, car il agit sur tous les champs de texte du wiki.
 
 ### Ajouter une langue
 

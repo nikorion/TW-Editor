@@ -1046,7 +1046,7 @@
 <li>Add its name to a group in <code>src/editor/settings/groups.multids</code>.</li>
 <li>If it is not a switch, say so in <code>src/editor/settings/controls.multids</code>: <code>text</code>, or the list of its choices.</li>
 <li>Write its <code>Caption</code> and its <code>Hint</code> in <code>settings.multids</code>, in each language.</li>
-<li>Read it in <code>engine/</code> with <code>conf.&lt;name&gt;()</code>.</li>
+<li>Read it in <code>engine/</code> with <code>conf.&lt;name&gt;()</code>. <code>typingPause</code> is the exception: <code>src/editor/modules/typing-pause.js</code> reads it, for it acts on all the text fields of the wiki.</li>
 </ol>
 <h3 id="en-adding-a-language">Adding a language<a class="ancre" href="#en-adding-a-language"><span class="visuellement-cache">Link to section « Adding a language »</span><span aria-hidden="true">#</span></a></h3>
 <p>Copy <code>src/editor/language/fr-FR/</code> under the code of the language and translate its files. A text that is missing is shown in English. <code>phrases.multids</code> holds the texts of CodeMirror itself, whose names are the English texts.</p>
@@ -1168,7 +1168,7 @@
 <li>Ajoutez son nom à un groupe de <code>src/editor/settings/groups.multids</code>.</li>
 <li>Si ce n’est pas un interrupteur, indiquez-le dans <code>src/editor/settings/controls.multids</code>&nbsp;: <code>text</code>, ou la liste de ses choix.</li>
 <li>Écrivez ses textes <code>Caption</code> et <code>Hint</code> dans <code>settings.multids</code>, pour chaque langue.</li>
-<li>Lisez-le dans <code>engine/</code> avec <code>conf.&lt;nom&gt;()</code>.</li>
+<li>Lisez-le dans <code>engine/</code> avec <code>conf.&lt;nom&gt;()</code>. <code>typingPause</code> fait exception : <code>src/editor/modules/typing-pause.js</code> le lit, car il agit sur tous les champs de texte du wiki.</li>
 </ol>
 <h3 id="fr-ajouter-une-langue">Ajouter une langue<a class="ancre" href="#fr-ajouter-une-langue"><span class="visuellement-cache">Lien vers la section « Ajouter une langue »</span><span aria-hidden="true">#</span></a></h3>
 <p>Copiez <code>src/editor/language/fr-FR/</code> sous le code de la langue, puis traduisez ses fichiers. Un texte absent s’affiche en anglais. <code>phrases.multids</code> contient les textes de CodeMirror lui-même, qui ont pour nom le texte anglais.</p>

@@ -39,6 +39,10 @@ Any tiddler tagged `$:/tags/TextEditor/Snippet` is a snippet, and any tiddler ta
 
 Each of these can be turned off in the settings: open the control panel, ''Settings'' tab, then ''Editor''.
 
+!! Smooth typing
+
+In every text field of the wiki, settings and tables included, the text is stored at each key, but the rest of the page waits for a pause in the typing before it refreshes. A search or a list of suggestions still follows each key. A setting turns this off, and `$:/config/Drafts/TypingTimeout` holds the length of the pause, in milliseconds.
+
 !! Keyboard shortcuts
 
 On a Mac, use Cmd in place of Ctrl.

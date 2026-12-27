@@ -108,5 +108,7 @@ closeBrackets/Caption: Fermer les parenthèses
 closeBrackets/Hint: Ajoute la parenthèse, le crochet, l’accolade ou le guillemet fermant.
 searchPosition/Caption: Place de la recherche
 searchPosition/Hint: En haut ou en bas de l’éditeur.
+typingPause/Caption: Rafraîchir à la pause de frappe
+typingPause/Hint: Dans tous les champs de texte, le reste de la page attend une pause dans la frappe pour se rafraîchir : la frappe reste fluide même avec beaucoup de tiddlers ouverts. Les recherches et les suggestions suivent toujours chaque touche. La durée de la pause se règle dans [[$:/config/Drafts/TypingTimeout]], en millisecondes.
 typingSound/Caption: Son de frappe
 typingSound/Hint: Joue un son court à chaque frappe. Désactivé par défaut.
