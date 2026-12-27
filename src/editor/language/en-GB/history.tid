@@ -1,6 +1,10 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.2.2 (2026-12-27)
+
+* A field changed from elsewhere while the cursor was further than the end of the new text now shows that text. The editor kept the old one, and the next key typed wrote it back into the tiddler.
+
 !! 0.2.1 (2026-12-26)
 
 * In filters, multi-valued variables, `(name)`, and the `=>` prefix have their colours, and completion works after them.

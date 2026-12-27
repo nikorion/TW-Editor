@@ -170,23 +170,21 @@ class EditorEngine {
     }
   }
 
-  /** @description Update the DomNode with the new text */
+  /** @description Update the DomNode with the new text. The cursors stay where they are, or move to
+      the end of a text that has become shorter: CodeMirror refuses a selection outside the document */
   updateDomNodeText(text) {
-    const selections = this.editor.state.selection;
-    // NOTE: prevent ranger error
-    try {
-      this.editor.dispatch(
-        this.editor.state.update({
-          changes: {
-            from: 0,
-            to: this.editor.state.doc.length,
-            insert: text,
-          },
-          selection: selections,
-          docChanged: true,
-        }),
-      );
-    } catch (e) {}
+    const { state } = this.editor;
+    const { ranges, mainIndex } = state.selection;
+    // Its length can differ from that of the string: a CRLF counts as one character
+    const insert = state.toText(text || "");
+    const clamp = (pos) => Math.min(pos, insert.length);
+    this.editor.dispatch({
+      changes: { from: 0, to: state.doc.length, insert },
+      selection: EditorSelection.create(
+        ranges.map(({ anchor, head }) => EditorSelection.range(clamp(anchor), clamp(head))),
+        mainIndex,
+      ),
+    });
   }
 
   /** @description Get the text of the engine */
