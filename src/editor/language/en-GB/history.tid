@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.5.0 (2026-12-28)
+
+* An editor of your own, placed in a note, can open in prose mode: `<$edit tiddler="My text" mode="prose"/>`.
+* In a code block, bold and italic words, and the marks of a heading, look the same in the editor as in the note.
+
 !! 0.4.0 (2026-12-28)
 
 * With a nikorion theme, a code block has the same colours in the editor as in the note, PowerShell, Batch and shell included. This takes the Highlight plugin; without it, the editor keeps its own colours.
