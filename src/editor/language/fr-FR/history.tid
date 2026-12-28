@@ -1,6 +1,12 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.4.0 (2026-12-28)
+
+* Avec un thème de nikorion, un bloc de code a les mêmes couleurs dans l’éditeur que dans la note, y compris en PowerShell, en Batch et en shell. Il faut pour cela le plugin Highlight ; sans lui, l’éditeur garde ses propres couleurs.
+* Mode prose : `@@…@@` est surligné, ou prend la couleur, le fond et la taille qui y sont écrits, comme dans la note. Les classes, les styles et l’adresse d’un lien qui a un texte sont dans la police du code.
+* Panneau de recherche : les trois options ont leur propre ligne, au-dessus du champ, avec la croix au bout.
+
 !! 0.3.0 (2026-12-27)
 
 * La frappe reste fluide même avec beaucoup de tiddlers ouverts : dans tous les champs de texte, le reste de la page attend une pause dans la frappe pour se rafraîchir, comme il le faisait déjà pour les brouillons. Un réglage le désactive.

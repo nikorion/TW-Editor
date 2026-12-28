@@ -93,6 +93,53 @@ html .cm-editor .cm-textfield {
 	background-color: <<colour tiddler-editor-background>>;
 	color: <<colour foreground>>;
 }
+/* Search panel: the three options and the cross on a first line, then the text to find, then its replacement. The
+   ::before and ::after of the panel, as wide as it, break the lines. */
+html .cm-editor .cm-panel.cm-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	padding: 4px 10px 8px;
+	font-size: 0.9rem;
+}
+html .cm-editor .cm-panel.cm-search > * {
+	order: 3;
+	margin: 0;
+}
+html .cm-editor .cm-panel.cm-search > label {
+	order: 1;
+	margin-inline-end: 8px;
+	font-size: inherit;
+}
+html .cm-editor .cm-panel.cm-search > button[name="close"] {
+	order: 1;
+	position: static;
+	margin-inline-start: auto;
+}
+html .cm-editor .cm-panel.cm-search > :is([name="replace"], [name="replaceAll"]) {
+	order: 5;
+}
+html .cm-editor .cm-panel.cm-search > br {
+	display: none;
+}
+html .cm-editor .cm-panel.cm-search::before,
+html .cm-editor .cm-panel.cm-search::after {
+	content: "";
+	order: 2;
+	flex-basis: 100%;
+}
+html .cm-editor .cm-panel.cm-search::after {
+	order: 4;
+}
+html .cm-editor .cm-panel.cm-search > .cm-textfield {
+	flex: 0 1 18em;
+	min-width: 9em;
+	font-size: inherit;
+}
+html .cm-editor .cm-panel.cm-search > .cm-button {
+	font-size: inherit;
+}
 html .cm-editor .cm-panels button[name="close"] {
 	color: inherit;
 	font-size: 25px;

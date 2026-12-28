@@ -73,6 +73,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import conf from "../config.js";
 import { lingo } from "../lingo.js";
 import { wordCount } from "./wordCount.js";
+import { readingColours } from "./readingColours.js";
 
 import { isDraft } from "../utils/isDraft.js";
 import { cmkeymaps } from "../keymap/index.js";
@@ -135,9 +136,9 @@ function themeKey() {
 function colourTheme(key) {
   switch (key) {
     case "tw-light":
-      return EditorView.darkTheme.of(false);
+      return [EditorView.darkTheme.of(false), readingColours()];
     case "tw-dark":
-      return EditorView.darkTheme.of(true);
+      return [EditorView.darkTheme.of(true), readingColours()];
     case "dark":
       return oneDark;
     default:

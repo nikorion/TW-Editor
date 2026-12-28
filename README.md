@@ -9,7 +9,7 @@ A TiddlyWiki plugin that replaces the text editor with CodeMirror 6: coloured Wi
 
 ## Overview
 
-- **Prose or code**: a WikiText tiddler looks almost as it will once saved, with larger headings and the font of the text. Only macros, widgets and filters keep the code font.
+- **Prose or code**: a WikiText tiddler looks almost as it will once saved, with larger headings and the font of the text. Only code keeps the code font: macros, widgets, HTML tags, filters, classes and styles.
 - **WikiText read as TiddlyWiki reads it**: the colours come from an analysis of the syntax, code blocks and nested filters included.
 - **Completion**: links, images, macros, widgets with their attributes and values, filter operators, tags, fields, snippets.
 - **Help while writing**: closing tags, list items, folding of sections, warnings on a tag left open or on a misspelt filter operator.
