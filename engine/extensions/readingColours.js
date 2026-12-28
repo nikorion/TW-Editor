@@ -12,6 +12,15 @@ const HIGHLIGHT = "$:/plugins/tiddlywiki/highlight/highlight.js";
 const CODE_FRAME = "$:/plugins/nikorion/components/modules/code-frame.js";
 // Longer blocks keep the colours of CodeMirror: they are analysed at each key
 const LONGEST = 30000;
+// Outer classes that stay beside the inner one when both cover the same words, and their name there: a heading
+// also has a colour, which would win over that of its marks, so only its weight goes on, under a name of its own
+const KEPT = {
+  "hljs-meta": "hljs-meta",
+  "hljs-strong": "hljs-strong",
+  "hljs-emphasis": "hljs-emphasis",
+  "hljs-section": "nk-hl-in-section",
+  "nk-hl-in-section": "nk-hl-in-section",
+};
 const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#x27;": "'" };
 
 function load(title) {
@@ -52,11 +61,16 @@ function spansOf(code, name) {
     else pos += (ENTITIES[part] ?? part).length;
   }
   if (pos !== code.length) spans = []; // never colour the wrong words
-  // Two spans on the same words make one mark: CodeMirror does not keep the order of their nesting
-  spans = spans.filter((span, i) => {
-    const outer = spans[i - 1];
-    if (!outer || outer.from !== span.from || outer.to !== span.to) return true;
-    outer.class = outer.class === "hljs-meta" ? `${outer.class} ${span.class}` : span.class;
+  // Spans on the same words make one mark: CodeMirror does not keep the order of their nesting.
+  // The inner class wins; those of KEPT stay beside it, for they do not only give a colour
+  let outer = null;
+  spans = spans.filter((span) => {
+    if (!outer || outer.from !== span.from || outer.to !== span.to) {
+      outer = span;
+      return true;
+    }
+    const kept = outer.class.split(" ").map((name) => KEPT[name]);
+    outer.class = [...kept.filter(Boolean), span.class].join(" ");
     return false;
   });
   if (cache.size > 200) cache.clear();

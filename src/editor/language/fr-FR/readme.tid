@@ -5,7 +5,7 @@ Ce plugin remplace l’éditeur de texte de TiddlyWiki par [[CodeMirror 6|https:
 
 !! Prose ou code
 
-Un tiddler en WikiText s’ouvre en mode prose : le texte a l’aspect qu’il aura dans le tiddler, et seul le code reste dans la police du code : macros, widgets, balises HTML, filtres, transclusions, classes et styles. Le bouton prose/code de la barre d’outils de l’éditeur change le mode du brouillon ouvert. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code.
+Un tiddler en WikiText s’ouvre en mode prose : le texte a l’aspect qu’il aura dans le tiddler, et seul le code reste dans la police du code : macros, widgets, balises HTML, filtres, transclusions, classes et styles. Le bouton prose/code de la barre d’outils de l’éditeur change le mode du brouillon ouvert. Les tiddlers système (`$:/`) s’ouvrent toujours en mode code. Un éditeur que vous placez vous-même dans une note est aussi en mode code, sauf si vous lui donnez `mode="prose"` : `<$edit tiddler="Mon texte" mode="prose"/>`.
 
 !! Couleurs des blocs de code
 

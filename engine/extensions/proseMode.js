@@ -213,10 +213,12 @@ function prose() {
   ];
 }
 
-// For the text of a draft only: other editors (fields, control panel) stay code
+// The text of a draft, with its button; another text only when its <$edit> has mode="prose", for good.
+// The other editors (fields, control panel) stay code
 export function proseMode(widget) {
   const draft = widget?.editTitle;
-  if (widget?.editField !== "text" || !isDraft(draft)) return [];
+  if (widget?.editField !== "text") return [];
+  if (!isDraft(draft)) return widget.getAttribute("mode") === "prose" ? prose() : [];
   const compartment = new Compartment();
   const extension = (mode) => (mode === "prose" ? prose() : []);
   const watcher = ViewPlugin.define((view) => {
