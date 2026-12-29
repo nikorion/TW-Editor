@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.5.1 (2026-12-29)
+
+* The WikiText written between triple quotes, `"""…"""`, in a macro call or a widget has its colours.
+* A table whose caption is below its rows has its colours again.
+
 !! 0.5.0 (2026-12-28)
 
 * An editor of your own, placed in a note, can open in prose mode: `<$edit tiddler="My text" mode="prose"/>`.

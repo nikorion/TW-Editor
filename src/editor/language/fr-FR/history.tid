@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.5.1 (2026-12-29)
+
+* Le WikiText écrit entre triples guillemets, `"""…"""`, dans un appel de macro ou un widget est coloré.
+* Un tableau dont la légende est sous les lignes retrouve ses couleurs.
+
 !! 0.5.0 (2026-12-28)
 
 * Un éditeur que vous placez vous-même dans une note peut s’ouvrir en mode prose : `<$edit tiddler="Mon texte" mode="prose"/>`.
