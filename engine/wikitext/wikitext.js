@@ -375,7 +375,8 @@ class Builder {
 
   sequence(nodes, from, to, gap) {
     let pos = from;
-    const queue = positioned(nodes);
+    // In the order of the text: TiddlyWiki puts the caption of a table first, wherever its row is
+    const queue = positioned(nodes).sort((a, b) => a.start - b.start);
     for (let k = 0; k < queue.length; k++) {
       const node = queue[k];
       const start = node.rule === "typedblock" ? this.typedStart(node.start) : node.start;
@@ -563,14 +564,14 @@ class Builder {
     }
   };
 
-  // Cell separators, merges (<, >, ~), the h/f/c/k of a row; the class
-  // names of a |class|k row
+  // Cell separators, merges (<, >, ~), vertical alignment (^ and ,), the
+  // h/f/c/k of a row; the class names of a |class|k row
   tableMarks = (from, to) => {
-    const re = /[|<>~^!]+(?:[hfck](?=\s|$))?|[^\s|]+/g;
+    const re = /[|<>~^,!]+(?:[hfck](?=\s|$))?|[^\s|]+/g;
     re.lastIndex = from;
     for (let m; (m = re.exec(this.text)) && m.index < to;)
       this.leaf(
-        /^[|<>~^!]/.test(m[0]) ? T.Mark : T.StyleClass,
+        /^[|<>~^,!]/.test(m[0]) ? T.Mark : T.StyleClass,
         m.index,
         Math.min(m.index + m[0].length, to),
       );
