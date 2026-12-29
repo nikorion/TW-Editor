@@ -326,6 +326,8 @@ class Builder {
   embedded = false;
   // $param$ and $(variable)$ are substituted (body of a \define)
   substitutions = false;
+  // Inside a """…""" value: what it leaves open may be closed by another one
+  quoted = false;
 
   constructor(text, stylesheet) {
     this.text = text;
@@ -345,6 +347,7 @@ class Builder {
 
   // The end of a construct left open
   unfinished(at) {
+    if (this.quoted) return;
     const limit = this.stack.length ? this.stack[this.stack.length - 1].to : this.text.length;
     if (at < this.pos || at > limit) return;
     this.buffer.push(T.Unfinished, at, at, 4);
@@ -1141,6 +1144,11 @@ class Builder {
         this.node(T.AttributeValue, from, end, () =>
           this.leaf(T.InlineStyle, from + open.length, end - close.length),
         );
+      else if (open === '"""')
+        this.node(T.AttributeValue, from, end, () => {
+          const closed = end >= from + 6 && text.endsWith(close, end);
+          this.quotedWikitext(from + 3, closed ? end - 3 : end);
+        });
       else this.leaf(T.AttributeValue, from, end);
       return end;
     }
@@ -1152,6 +1160,16 @@ class Builder {
       this.node(T.AttributeValue, from, end, () => this.filter(from, end));
     else this.leaf(T.AttributeValue, from, end);
     return end;
+  }
+
+  // The text of a """…""" value, most often WikiText given to a macro or a widget
+  quotedWikitext(from, to) {
+    const { embedded, quoted } = this;
+    this.embedded = false;
+    this.quoted = true;
+    this.body(from, to, this.substitutions);
+    this.embedded = embedded;
+    this.quoted = quoted;
   }
 
   // `text with $(variable)$ and ${ filter }$`
