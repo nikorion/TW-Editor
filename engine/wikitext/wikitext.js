@@ -25,11 +25,21 @@ export const wikitextTags = {
   underline: Tag.define(),
   superscript: Tag.define(),
   subscript: Tag.define(),
+  // Marks of the lists: a bullet for each level, and the numbers. Kinds of marks: whoever does not know them (the
+  // highlight.js grammar of TW-Highlight-Languages) sees a mark
+  bullet: Tag.define(t.processingInstruction),
+  bullet2: Tag.define(t.processingInstruction),
+  bullet3: Tag.define(t.processingInstruction),
+  listNumber: Tag.define(t.processingInstruction),
 };
 
 const names = [
   "Document",
   "Mark",
+  "Bullet",
+  "Bullet2",
+  "Bullet3",
+  "ListNumber",
   "CommentBlock",
   "Pragma",
   "Definition",
@@ -223,6 +233,10 @@ export const wikitextNodeSet = new NodeSet(
 ).extend(
   styleTags({
     Mark: t.processingInstruction,
+    Bullet: wikitextTags.bullet,
+    Bullet2: wikitextTags.bullet2,
+    Bullet3: wikitextTags.bullet3,
+    ListNumber: wikitextTags.listNumber,
     CommentBlock: t.blockComment,
     "PragmaKeyword ConditionalKeyword": t.keyword,
     PragmaArgument: t.atom,
@@ -466,7 +480,7 @@ class Builder {
       case "typedblock":
         return this.typedBlock(start, end);
       case "list":
-        return this.inside(node, T.List, end);
+        return this.inside(node, T.List, end, this.listMarks);
       case "quoteblock":
         return this.inside(node, T.Quote, end);
       case "table":
@@ -519,6 +533,7 @@ class Builder {
       case "parseblock":
       case "hardlinebreaks":
         if (node.type === "text") return this.plain(start, end);
+        if (node.tag === "li") return this.sequence(node.children || [], start, end, this.listMarks);
         if (node.tag === "th") return this.inside(node, T.TableHeader, end);
         return this.sequence(node.children || [], start, end, this.marks);
       default:
@@ -565,6 +580,21 @@ class Builder {
         this.leaf(T.StyleClass, start + cls[0].length, end);
       } else this.leaf(T.Mark, start, end);
     }
+  };
+
+  // The mark of a list item: its last character is that of its own level (*# is a number in a bullet list)
+  listMarks = (from, to) => {
+    const mark = /^[*#;:>]+/.exec(this.text.slice(from, to));
+    if (mark && (from === 0 || this.text[from - 1] === "\n")) {
+      const last = mark[0].at(-1);
+      const end = from + mark[0].length;
+      if (last === "*") this.leaf([T.Bullet, T.Bullet2, T.Bullet3][Math.min(mark[0].length, 3) - 1], from, end);
+      else if (last === "#") this.leaf(T.ListNumber, from, end);
+      // A class after the mark: *.done
+      const cls = /^\.[^\s]+/.exec(this.text.slice(end, to));
+      if (cls && this.pos === end) this.leaf(T.StyleClass, end, end + cls[0].length);
+    }
+    this.marks(Math.max(from, this.pos), to);
   };
 
   // Cell separators, merges (<, >, ~), vertical alignment (^ and ,), the
