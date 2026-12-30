@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+!! 0.5.2 (2026-12-30)
+
+* Les puces et les numéros des listes ont leurs propres classes : un thème peut leur donner les mêmes couleurs que dans les notes. Ceux de nikorion le font.
+* La classe écrite après la marque d’un élément de liste, `*.done`, est colorée comme une classe.
+
 !! 0.5.1 (2026-12-29)
 
 * Le WikiText écrit entre triples guillemets, `"""…"""`, dans un appel de macro ou un widget est coloré.

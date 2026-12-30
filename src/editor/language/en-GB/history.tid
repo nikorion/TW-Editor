@@ -1,6 +1,11 @@
 title: $:/plugins/nikorion/editor/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+!! 0.5.2 (2026-12-30)
+
+* The bullets and the numbers of the lists have classes of their own, so that a theme can colour them as in the notes. The nikorion themes do.
+* The class written after the mark of a list item, `*.done`, is coloured as a class.
+
 !! 0.5.1 (2026-12-29)
 
 * The WikiText written between triple quotes, `"""…"""`, in a macro call or a widget has its colours.
