@@ -73,6 +73,10 @@ CodeMirror est livré en dizaines de paquets npm, que TiddlyWiki ne peut pas cha
 
 Copiez `src/editor/language/fr-FR/` sous le code de la langue, puis traduisez ses fichiers. Un texte absent s’affiche en anglais. `phrases.multids` contient les textes de CodeMirror lui-même, qui ont pour nom le texte anglais.
 
+### Étendre l’éditeur depuis un autre plugin
+
+Un module de type `nk-editor-extension` ajoute des extensions de CodeMirror, et peut afficher un autre texte que celui du tiddler. L’en-tête de `engine/extensions/addOns.js` décrit ce qu’il exporte ; `src/dev-lingo/modules/editor.js`, dans [tw-dev](https://github.com/nikorion/tw-dev), en est un exemple.
+
 ### Colorer la syntaxe depuis un thème
 
 L’éditeur donne à chaque morceau de code une classe stable : `tok-keyword`, `tok-heading`, `tok-lang-css`… Un thème qui met ces classes en forme définit la variable CSS `--codemirror-6-tok-colours` sur `:root`. L’éditeur ne charge alors ni One Dark ni GitHub Light.

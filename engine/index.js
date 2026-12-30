@@ -1,4 +1,4 @@
-import { EditorState, EditorSelection } from "@codemirror/state";
+import { EditorState, EditorSelection, Transaction } from "@codemirror/state";
 import { openSearchPanel, closeSearchPanel } from "@codemirror/search";
 import { Vim, getCM } from "@replit/codemirror-vim";
 
@@ -15,6 +15,7 @@ import setExtensions from "./extensions/index.js";
 
 import inlineSuggestionExt from "./extensions/inlinesuggest.js";
 import { cme } from "./extensions/basic.js";
+import { addOns } from "./extensions/addOns.js";
 import { warmUpAudio } from "./utils/sound.js";
 
 class EditorEngine {
@@ -58,11 +59,16 @@ class EditorEngine {
     setMinMapExt(this.cme);
     inlineSuggestionExt(this);
 
+    // What other plugins add
+    this.addOns = addOns(this.widget);
+    this.cme.push(this.addOns.extensions);
+
     // Create the state
+    const shown = this.addOns.read(options.value || "");
     this.state = EditorState.create({
-      doc: options.value || "",
+      doc: shown.text,
       extensions: this.cme,
-    });
+    }).update({ effects: shown.effects, annotations: Transaction.addToHistory.of(false) }).state;
     this.editor = new EditorView({
       parent: this.domNode,
       state: this.state,
@@ -176,10 +182,12 @@ class EditorEngine {
     const { state } = this.editor;
     const { ranges, mainIndex } = state.selection;
     // Its length can differ from that of the string: a CRLF counts as one character
-    const insert = state.toText(text || "");
+    const shown = this.addOns.read(text || "");
+    const insert = state.toText(shown.text);
     const clamp = (pos) => Math.min(pos, insert.length);
     this.editor.dispatch({
       changes: { from: 0, to: state.doc.length, insert },
+      effects: shown.effects,
       selection: EditorSelection.create(
         ranges.map(({ anchor, head }) => EditorSelection.range(clamp(anchor), clamp(head))),
         mainIndex,
@@ -187,9 +195,9 @@ class EditorEngine {
     });
   }
 
-  /** @description Get the text of the engine */
+  /** @description Get the text of the engine, as the tiddler holds it */
   getText() {
-    return this.editor.state.doc.toString();
+    return this.addOns.write(this.editor.state);
   }
 
   /** @description Fix the height of textarea to fit content. The other text operations, such as those of the editor toolbar, need the methods of the prototype */

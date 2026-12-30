@@ -123,8 +123,6 @@ export function cme(self) {
     }),
     EditorView.perLineTextDirection.of(true),
     EditorView.updateListener.of((v) => {
-      const editor = self.editor; // computed each time: this.cm is not set yet when the extensions are built, so it cannot be read outside of the arrow function
-
       // NOTE: cm6 seems to have its own debounce, another one has no effect here
       // HACK: empty double braces in markdown make tiddlywiki loop, and the preview freezes the page
       const pos = v.state.selection.main.head;
@@ -140,8 +138,7 @@ export function cme(self) {
 
       if (v.docChanged) {
         setSaved(false);
-        const text = editor.state.doc.toString();
-        self.widget.saveChanges(text); // update text with tiddlywiki api
+        self.widget.saveChanges(self.getText()); // update text with tiddlywiki api
       }
     }),
   ];
